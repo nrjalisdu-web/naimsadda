@@ -52,27 +52,16 @@ function showScreen(name){
 
 let localStream = null, audioOnly = false;
 async function ensureMedia(){
-  if (localStream) return localStream;
-  try {
-    localStream = await navigator.mediaDevices.getUserMedia({
-      video: audioOnly ? false : { width: { ideal: 640 }, height: { ideal: 480 } }, audio: true });
-  } catch {
-    try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-    catch { localStream = new MediaStream(); }
-  }
-  if ($("previewVideo")) $("previewVideo").srcObject = localStream;
-  if ($("previewTag")) $("previewTag").textContent = myName() + (audioOnly ? " (অডিও মোড)" : "");
-  return localStream;
+  // ভিডিও/অডিও বাদ — ক্যামেরা-মাইক একদমই নেওয়া হবে না
+  const av = $("avatarPreview");
+  if (av) av.textContent = [...myName()][0] || "ভ";
+  return null;
 }
 function stopPreview(){
   localStream?.getTracks().forEach(t => t.stop()); localStream = null;
   if ($("previewVideo")) $("previewVideo").srcObject = null;
 }
-document.querySelectorAll("[data-media]").forEach(b => b.onclick = async () => {
-  audioOnly = b.dataset.media === "audio";
-  document.querySelectorAll("[data-media]").forEach(x => x.classList.toggle("active", x === b));
-  stopPreview(); await ensureMedia();
-});
+$("nameInput")?.addEventListener("input", () => ensureMedia());
 
 const myId = uid();
 let mqttClient = null, inCall = false, leaving = false, searching = false;
@@ -95,18 +84,69 @@ function startTimer(){
 }
 function stopTimer(){ clearInterval(timerInt); if ($("timer")) $("timer").textContent = ""; }
 
-function addChat(name, text, me, sys){
+let msgSeq = 0;
+function addChat(name, text, me, sys, fx, msgId){
   const log = $("chatLog"); if (!log) return;
   const el = document.createElement("div");
-  el.className = "msg" + (me ? " me" : "") + (sys ? " sys" : "");
+  el.className = "msg" + (me ? " me" : "") + (sys ? " sys" : "") + (fx ? " fx-" + fx : "");
+  el.dataset.msgId = msgId || ("m" + (++msgSeq));
   el.innerHTML = sys ? esc(text) : `<b>${esc(me ? "আপনি" : name)}</b>${esc(text)}`;
+  if (!sys) {
+    el.title = "ডাবল ক্লিক/লং প্রেসে রিঅ্যাকশন";
+    el.addEventListener("dblclick", () => reactTo(el));
+    let pressTimer;
+    el.addEventListener("touchstart", () => pressTimer = setTimeout(() => reactTo(el), 550), { passive: true });
+    el.addEventListener("touchend", () => clearTimeout(pressTimer));
+  }
   log.appendChild(el); log.scrollTop = log.scrollHeight;
+  if (fx === "confetti") launchConfetti();
+  if (fx === "love") launchHearts();
+  return el;
+}
+function reactTo(el){
+  const emojis = ["❤️","😂","🔥","👍","😮","😢"];
+  const pick = emojis[Math.floor(Math.random() * emojis.length)];
+  applyReaction(el.dataset.msgId, pick);
+  if (roomKey) publish(`${NS}/room/${roomKey}`, { type: "reaction", from: myId, msgId: el.dataset.msgId, emoji: pick });
+}
+function applyReaction(msgId, emoji){
+  const el = document.querySelector(`[data-msg-id="${msgId}"]`);
+  if (!el) return;
+  let r = el.querySelector(".reactions");
+  if (!r) { r = document.createElement("span"); r.className = "reactions"; el.appendChild(r); }
+  r.textContent = (r.textContent || "") + emoji;
+}
+function launchConfetti(){
+  const pieces = ["🎉","🎊","⭐","💫","🌈","✨"];
+  for (let i = 0; i < 36; i++) {
+    const el = document.createElement("span");
+    el.className = "confetti-piece";
+    el.textContent = pieces[Math.floor(Math.random() * pieces.length)];
+    el.style.left = Math.random() * 100 + "vw";
+    el.style.animationDuration = (2.2 + Math.random() * 2) + "s";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4600);
+  }
+}
+function launchHearts(){
+  for (let i = 0; i < 14; i++) {
+    const el = document.createElement("span");
+    el.className = "float-heart";
+    el.textContent = ["❤️","💖","💕","🫶"][Math.floor(Math.random() * 4)];
+    el.style.left = (8 + Math.random() * 84) + "vw";
+    el.style.bottom = "12vh";
+    el.style.fontSize = (1.1 + Math.random() * 1.3) + "rem";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  }
 }
 $("chatForm")?.addEventListener("submit", e => {
   e.preventDefault();
   const text = $("chatInput").value.trim().slice(0, 500); if (!text) return;
-  $("chatInput").value = ""; addChat(myName(), text, true);
-  if (roomKey) publish(`${NS}/room/${roomKey}`, { type: "chat", from: myId, name: myName(), text });
+  $("chatInput").value = "";
+  const msgId = myId + "-" + Date.now();
+  addChat(myName(), text, true, false, currentFx, msgId);
+  if (roomKey) publish(`${NS}/room/${roomKey}`, { type: "chat", from: myId, name: myName(), text, fx: currentFx, msgId });
 });
 
 function addImage(name, dataUrl, me){
@@ -199,9 +239,11 @@ function onRoom(msg){
     if (isNew) addChat(null, msg.name + " আড্ডায় যোগ দিলেন", false, true);
     updateCount();
   } else if (msg.type === "chat") {
-    addChat(msg.name || "অজানা", String(msg.text || "").slice(0, 500));
+    addChat(msg.name || "অজানা", String(msg.text || "").slice(0, 500), false, false, msg.fx, msg.msgId);
   } else if (msg.type === "image") {
     if (typeof msg.data === "string" && msg.data.startsWith("data:image/")) addImage(msg.name || "অজানা", msg.data, false);
+  } else if (msg.type === "reaction") {
+    applyReaction(msg.msgId, msg.emoji);
   } else if (msg.type === "typing") {
     showTyping(msg.name);
   } else if (msg.type === "leave") {
@@ -359,3 +401,42 @@ addEventListener("beforeunload", () => {
   if (roomKey) publish(`${NS}/room/${roomKey}`, { type: "leave", from: myId });
 });
 if (MODE !== "home") ensureMedia();
+
+/* ---------- ইমোজি পিকার ও ইফেক্ট ---------- */
+let currentFx = "";
+const EMOJIS = "😀 😁 😂 🤣 😊 😍 🥰 😘 😎 🤩 🥳 😴 🤔 😏 😌 🙄 😬 🤐 😷 🤒 🥴 😵 🤯 🥺 😢 😭 😤 😡 🤬 👻 💀 👽 🤖 🎃 😺 🙈 🙉 🙊 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 💖 💕 💞 🫶 👍 👎 👏 🙏 💪 ✌️ 🤞 👌 🤙 👋 🖐️ ✋ 🤚 🫡 🔥 ✨ ⭐ 🌟 💫 ⚡ 🌈 ☀️ 🌙 ☁️ ❄️ 🌧️ 🎉 🎊 🎈 🎁 🏆 ⚽ 🏏 🎮 🎵 🎧 📚 ☕ 🍵 🍔 🍕 🍗 🥭 🍌 🌹 🌸 🌻 🐱 🐶 🐦 🦋 🚀 ✈️ 🚗 🏠 💯 ✅ ❌ ❓ ❗ 💬 👀 🙌".split(" ");
+(function initPicker(){
+  const picker = $("emojiPicker"); if (!picker) return;
+  picker.innerHTML = EMOJIS.map(e => `<button type="button">${e}</button>`).join("");
+  picker.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const input = $("chatInput");
+    input.value += b.textContent;
+    input.focus();
+  });
+  $("emojiBtn")?.addEventListener("click", () => picker.classList.toggle("open"));
+  document.querySelectorAll("#fxBar button").forEach(b => b.onclick = () => {
+    currentFx = b.dataset.fx;
+    document.querySelectorAll("#fxBar button").forEach(x => x.classList.toggle("active", x === b));
+    if (currentFx) toast("ইফেক্ট চালু: " + b.textContent.trim());
+  });
+})();
+/* ---------- অ্যানিমেটেড ফেভিকন ---------- */
+(function animatedFavicon(){
+  const frames = ["💬","🫶","🔥","❤️","🎉","😊"];
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 64;
+  const ctx = canvas.getContext("2d");
+  let link = document.querySelector("link[rel~='icon']");
+  if (!link) { link = document.createElement("link"); link.rel = "icon"; document.head.appendChild(link); }
+  let i = 0;
+  setInterval(() => {
+    ctx.clearRect(0, 0, 64, 64);
+    const g = ctx.createLinearGradient(0, 0, 64, 64);
+    g.addColorStop(0, "#0d9488"); g.addColorStop(.55, "#0284c7"); g.addColorStop(1, "#7c3aed");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.roundRect(2, 2, 60, 60, 16); ctx.fill();
+    ctx.font = "38px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(frames[i++ % frames.length], 32, 36);
+    link.href = canvas.toDataURL("image/png");
+  }, 900);
+})();

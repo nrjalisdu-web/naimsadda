@@ -19,10 +19,7 @@
   <section id="screen-preview">
     <div class="hero"><h1>🔑 বন্ধুদের <span class="grad">রুম</span></h1><p>নিজে কোড বানিয়ে বন্ধুদের ডাকুন, অথবা বন্ধুর দেওয়া কোড দিয়ে সরাসরি ঢুকুন।</p></div>
     <div class="card preview">
-      <div class="video-box">
-        <video id="previewVideo" autoplay playsinline muted></video>
-        <span class="tag" id="previewTag">আপনি</span>
-      </div>
+      <div style="text-align:center"><div class="avatar-preview" id="avatarPreview">ভ</div><p style="color:var(--muted);margin-top:.8rem">ক্যামেরা লাগবে না — শুধু চ্যাট আর ছবি 💬🖼️</p></div>
       <div>
         <label class="lbl" for="nameInput" style="margin-top:0">আপনার ছদ্মনাম</label>
         <input type="text" id="nameInput" maxlength="24" placeholder="যেমন: আড্ডাবাজ ভাই">
@@ -50,13 +47,9 @@
             </div>
           </div>
         </div>
-        <label class="lbl">কীভাবে কথা বলবেন?</label>
-        <div class="toggle-row">
-          <button type="button" data-media="video" class="active">🎥 ভিডিও কল</button>
-          <button type="button" data-media="audio">🎙️ শুধু অডিও</button>
-        </div>
         
-        <p style="color:var(--muted);margin-top:1rem;line-height:1.7">ক্যামেরা না দিলেও ঢুকতে পারবেন — তখন সবাই আপনার ছদ্মনামের অক্ষর দেখবে, কথা আর চ্যাট চলবে।</p>
+        
+        <p style="color:var(--muted);margin-top:1rem;line-height:1.7">ছদ্মনামেই আড্ডা — আসল পরিচয় গোপন থাকবে।</p>
       </div>
     </div>
   </section>
@@ -79,8 +72,20 @@
     </div>
     <div class="chat hidden" id="chatBox">
       <div class="chat-log" id="chatLog"></div>
+      <div class="fx-bar" id="fxBar">
+        <button type="button" data-fx="" class="active">💬 সাধারণ</button>
+        <button type="button" data-fx="fire">🔥 আগুন</button>
+        <button type="button" data-fx="love">❤️ ভালোবাসা</button>
+        <button type="button" data-fx="rainbow">🌈 রংধনু</button>
+        <button type="button" data-fx="glow">✨ ঝলক</button>
+        <button type="button" data-fx="shake">📳 কাঁপুনি</button>
+        <button type="button" data-fx="big">🔠 বড় লেখা</button>
+        <button type="button" data-fx="confetti">🎉 কনফেটি</button>
+      </div>
+      <div class="picker" id="emojiPicker"></div>
       <div id="typingText" style="color:var(--muted);font-size:.88rem;min-height:1.2em;margin-bottom:.35rem"></div>
       <form class="chat-row" id="chatForm">
+        <button class="btn btn-ghost" type="button" id="emojiBtn" title="ইমোজি">😊</button>
         <button class="btn btn-ghost" type="button" id="imgBtn" title="ছবি পাঠান">🖼️</button>
         <input type="file" id="imgInput" accept="image/*" class="hidden">
         <input type="text" id="chatInput" maxlength="500" placeholder="বার্তা লিখুন…" autocomplete="off">
