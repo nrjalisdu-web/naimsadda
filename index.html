@@ -1,1456 +1,676 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
-<link rel="icon" href="data:," />
-<title>Naim's আড্ডা — অ্যানোনিমাস ভিডিও কল</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naim's আড্ডা — অ্যানোনিমাস ভিডিও আড্ডা</title>
+<meta name="description" content="অচেনা মানুষের সাথে ১-১ ভিডিও আড্ডা, সর্বোচ্চ ৮ জনের গ্রুপ আড্ডা, পছন্দের বিষয় বেছে নিন।">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230d9488'/><text x='50' y='68' font-size='52' text-anchor='middle'>💬</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Baloo+Da+2:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
-  :root{
-    --bg:#070b1a; --bg2:#0b1226; --ink:#eef2ff; --muted:#a7b0cf; --faint:#77819f;
-    --teal:#2dd4bf; --coral:#fb7185; --amber:#fbbf24; --violet:#8b5cf6; --sky:#38bdf8;
-    --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.09); --line:rgba(255,255,255,.12);
-    --danger:#f43f5e; --ok:#34d399; --radius:20px;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{
-    font-family:"Hind Siliguri",system-ui,sans-serif; background:var(--bg); color:var(--ink);
-    min-height:100dvh; overflow-x:hidden;
-    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-  }
-  button,input{font-family:inherit}
-  button{cursor:pointer; min-height:2.25rem}
-  button:focus-visible,input:focus-visible{outline:2px solid var(--teal); outline-offset:2px}
-  h1,h2,h3{font-family:"Baloo Da 2","Hind Siliguri",sans-serif; margin:0}
-
-  /* ---------- animated background ---------- */
-  #bgCanvas{position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none}
-  .glow{position:fixed; border-radius:50%; filter:blur(90px); z-index:0; pointer-events:none; opacity:.55}
-  .glow.a{width:520px;height:520px;background:#134e4a;top:-180px;left:-140px;animation:drift 18s ease-in-out infinite alternate}
-  .glow.b{width:460px;height:460px;background:#3b0764;bottom:-200px;right:-120px;animation:drift 22s ease-in-out infinite alternate-reverse}
-  .glow.c{width:300px;height:300px;background:#500724;top:42%;left:56%;opacity:.35;animation:drift 26s ease-in-out infinite alternate}
-  @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(70px,50px) scale(1.12)}}
-  .float-word{
-    position:fixed; z-index:0; pointer-events:none; color:rgba(255,255,255,.16);
-    font-family:"Baloo Da 2",sans-serif; font-weight:700; animation:floaty 9s ease-in-out infinite;
-  }
-  @keyframes floaty{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-18px) rotate(var(--r,0deg))}}
-
-  .wrap{position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:28px 20px 48px}
-
-  /* ---------- home ---------- */
-  #home{display:grid; grid-template-columns:1.05fr .95fr; gap:44px; align-items:center; min-height:calc(100dvh - 76px)}
-  .badge{
-    display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px;
-    background:rgba(45,212,191,.12); border:1px solid rgba(45,212,191,.35); color:#99f6e4;
-    font-size:.86rem; font-weight:600;
-  }
-  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);animation:pulse 1.6s infinite}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(45,212,191,.55)}70%{box-shadow:0 0 0 9px rgba(45,212,191,0)}100%{box-shadow:0 0 0 0 rgba(45,212,191,0)}}
-  .hero h1{font-size:clamp(2.6rem,6.2vw,4.4rem); line-height:1.12; margin:18px 0 14px; font-weight:800}
-  .hero h1 .grad{background:linear-gradient(92deg,var(--teal),var(--sky) 45%,var(--violet)); -webkit-background-clip:text; background-clip:text; color:transparent}
-  .hero p.lead{color:var(--muted); font-size:1.13rem; line-height:1.75; margin:0 0 26px; max-width:34rem}
-  .hero-points{display:flex; flex-wrap:wrap; gap:10px}
-  .hero-points span{
-    display:inline-flex; align-items:center; gap:8px; padding:9px 14px; border-radius:14px;
-    background:var(--card); border:1px solid var(--line); font-size:.94rem; font-weight:500;
-  }
-  .hero-points svg{width:18px;height:18px;stroke:var(--teal);flex:none}
-  .orbit{position:relative; height:150px; margin-top:34px; max-width:460px}
-  .orbit .ring{position:absolute; inset:0; border:1px dashed rgba(255,255,255,.16); border-radius:50%; transform:scaleY(.42)}
-  .orbit .face{
-    position:absolute; width:52px; height:52px; border-radius:50%; display:grid; place-items:center;
-    font-family:"Baloo Da 2",sans-serif; font-weight:700; font-size:1.15rem; color:#0b1226;
-    border:3px solid rgba(255,255,255,.75); animation:floaty 6s ease-in-out infinite; box-shadow:0 10px 26px rgba(0,0,0,.45);
-  }
-
-  .panel{
-    background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.04));
-    border:1px solid var(--line); border-radius:26px; padding:26px;
-    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-    box-shadow:0 30px 70px rgba(0,0,0,.5);
-  }
-  .panel h2{font-size:1.45rem; margin-bottom:4px}
-  .panel .sub{color:var(--muted); margin:0 0 18px; font-size:.96rem; line-height:1.6}
-  .field-label{font-size:.88rem; font-weight:600; color:var(--muted); margin:0 0 8px; display:block}
-  .name-row{display:flex; gap:10px; margin-bottom:20px}
-  .name-row .avatar-dot{
-    width:50px; height:50px; flex:none; border-radius:50%; display:grid; place-items:center;
-    font-family:"Baloo Da 2",sans-serif; font-weight:700; font-size:1.25rem; color:#0b1226;
-  }
-  input[type="text"]{
-    width:100%; background:rgba(0,0,0,.32); border:1px solid var(--line); color:var(--ink);
-    border-radius:14px; padding:12px 15px; font-size:1rem; min-height:50px;
-  }
-  input[type="text"]::placeholder{color:var(--faint)}
-  .icon-btn{
-    flex:none; width:50px; height:50px; border-radius:14px; border:1px solid var(--line);
-    background:var(--card2); color:var(--ink); display:grid; place-items:center;
-  }
-  .icon-btn:hover{background:rgba(255,255,255,.16)}
-  .icon-btn svg{width:22px;height:22px;stroke:currentColor}
-  .tabs{display:grid; grid-template-columns:1fr 1fr; gap:6px; background:rgba(0,0,0,.32); border:1px solid var(--line); border-radius:16px; padding:6px; margin-bottom:20px}
-  .tabs button{
-    border:0; border-radius:11px; background:transparent; color:var(--muted);
-    font-size:1rem; font-weight:600; padding:11px 8px; display:flex; align-items:center; justify-content:center; gap:8px;
-  }
-  .tabs button svg{width:19px;height:19px;stroke:currentColor}
-  .tabs button.active{background:linear-gradient(92deg,#0d9488,#0284c7); color:#fff; box-shadow:0 8px 20px rgba(2,132,199,.35)}
-  .chips{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:18px}
-  .chips button{
-    border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:14px;
-    padding:12px 6px; font-size:.98rem; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:5px;
-  }
-  .chips button svg{width:21px;height:21px;stroke:var(--amber)}
-  .chips button.active{border-color:var(--teal); background:rgba(45,212,191,.14); box-shadow:inset 0 0 0 1px var(--teal)}
-  .big-btn{
-    width:100%; border:0; border-radius:16px; padding:16px; font-size:1.12rem; font-weight:700; color:#fff;
-    background:linear-gradient(92deg,#0d9488,#0284c7 55%,#7c3aed);
-    display:flex; align-items:center; justify-content:center; gap:10px;
-    box-shadow:0 14px 34px rgba(2,132,199,.38); transition:transform .15s ease, filter .15s ease;
-  }
-  .big-btn:hover{filter:brightness(1.12)} .big-btn:active{transform:scale(.985)}
-  .big-btn svg{width:23px;height:23px;stroke:#fff}
-  .big-btn.coral{background:linear-gradient(92deg,#e11d48,#9333ea); box-shadow:0 14px 34px rgba(225,29,72,.32)}
-  .note{color:var(--faint); font-size:.87rem; line-height:1.65; margin:14px 2px 0; text-align:center}
-  .divider{display:flex; align-items:center; gap:12px; color:var(--faint); font-size:.88rem; margin:20px 0}
-  .divider::before,.divider::after{content:""; flex:1; height:1px; background:var(--line)}
-  .code-row{display:flex; gap:10px}
-  .code-row input{text-transform:uppercase; letter-spacing:.22em; font-weight:700; text-align:center; font-size:1.1rem}
-  .code-row button{
-    flex:none; border:0; border-radius:14px; padding:0 22px; font-weight:700; font-size:1rem; color:#0b1226;
-    background:linear-gradient(92deg,var(--amber),#f97316);
-  }
-  .my-code{
-    display:none; align-items:center; justify-content:space-between; gap:12px; margin-top:14px;
-    background:rgba(251,191,36,.1); border:1px dashed rgba(251,191,36,.5); border-radius:14px; padding:12px 16px;
-  }
-  .my-code.show{display:flex}
-  .my-code .code{font-size:1.5rem; font-weight:700; letter-spacing:.3em; font-family:"Baloo Da 2",sans-serif}
-  .my-code small{display:block; color:var(--muted); letter-spacing:0; font-size:.8rem; font-family:"Hind Siliguri",sans-serif}
-  .copy-btn{border:1px solid var(--line); background:var(--card2); color:var(--ink); border-radius:11px; padding:10px 14px; font-weight:600; display:inline-flex; gap:7px; align-items:center}
-  .copy-btn svg{width:17px;height:17px;stroke:currentColor}
-  .safety{
-    margin-top:20px; display:flex; gap:10px; align-items:flex-start; color:var(--muted);
-    font-size:.87rem; line-height:1.65; background:rgba(255,255,255,.04); border:1px solid var(--line);
-    border-radius:14px; padding:12px 14px;
-  }
-  .safety svg{width:19px;height:19px;stroke:var(--amber);flex:none;margin-top:2px}
-  .hidden{display:none !important}
-
-  /* ---------- preview modal ---------- */
-  .overlay{
-    position:fixed; inset:0; z-index:40; background:rgba(3,6,16,.78); backdrop-filter:blur(8px);
-    display:none; align-items:center; justify-content:center; padding:18px;
-  }
-  .overlay.show{display:flex}
-  .preview-card{
-    width:min(560px,100%); background:linear-gradient(165deg,#131c38,#0b1226);
-    border:1px solid var(--line); border-radius:26px; padding:24px; box-shadow:0 40px 90px rgba(0,0,0,.6);
-    max-height:calc(100dvh - 36px); overflow:auto;
-  }
-  .preview-card h2{font-size:1.5rem; margin-bottom:2px}
-  .preview-card .sub{color:var(--muted); margin:0 0 16px; line-height:1.6}
-  .preview-stage{
-    position:relative; border-radius:18px; overflow:hidden; background:#0a0f22; aspect-ratio:16/10;
-    min-height:252px; border:1px solid var(--line);
-  }
-  .preview-stage video{width:100%; height:100%; object-fit:cover; transform:scaleX(-1); display:block}
-  .preview-fallback{position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:22px 26px}
-  .preview-fallback .big-avatar{
-    width:76px;height:76px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;
-    font-family:"Baloo Da 2",sans-serif;font-size:1.9rem;font-weight:700;color:#0b1226;
-  }
-  .preview-fallback p{color:var(--muted); margin:0; line-height:1.65; font-size:.95rem}
-  .preview-name{
-    position:absolute; left:12px; bottom:12px; background:rgba(0,0,0,.55); padding:5px 12px;
-    border-radius:999px; font-weight:600; font-size:.92rem;
-  }
-  .preview-controls{display:flex; justify-content:center; gap:14px; margin:18px 0}
-  .ctl{
-    width:58px; height:58px; border-radius:50%; border:1px solid var(--line); background:var(--card2);
-    color:var(--ink); display:grid; place-items:center; position:relative; flex:none;
-  }
-  .ctl svg{width:25px;height:25px;stroke:currentColor}
-  .ctl.off{background:var(--danger); border-color:var(--danger); color:#fff}
-  .ctl.off::after{content:""; position:absolute; width:34px; height:3px; background:#fff; border-radius:2px; transform:rotate(-45deg)}
-  .ctl.active{background:rgba(251,191,36,.22); border-color:var(--amber); color:var(--amber)}
-  .ctl-label{text-align:center; font-size:.78rem; color:var(--muted); margin-top:6px}
-  .ctl-wrap{display:flex; flex-direction:column; align-items:center}
-  .preview-actions{display:grid; grid-template-columns:auto 1fr; gap:12px}
-  .ghost-btn{border:1px solid var(--line); background:transparent; color:var(--ink); border-radius:16px; padding:14px 20px; font-weight:600; font-size:1rem}
-
-  /* ---------- call screen ---------- */
-  #call{position:fixed; inset:0; z-index:30; display:none; flex-direction:column; background:radial-gradient(1000px 600px at 50% -10%,#16224a,var(--bg) 65%)}
-  #call.show{display:flex}
-  .call-top{
-    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
-    padding:14px 18px 10px; max-width:1400px; width:100%; margin:0 auto;
-  }
-  .room-title{font-family:"Baloo Da 2",sans-serif; font-size:1.28rem; font-weight:700; display:flex; align-items:center; gap:10px}
-  .status-dot{width:10px;height:10px;border-radius:50%;background:var(--amber);flex:none}
-  .status-dot.ok{background:var(--ok); animation:pulse 1.8s infinite}
-  .status-dot.err{background:var(--danger)}
-  .call-meta{color:var(--muted); font-size:.92rem; display:flex; gap:14px; align-items:center; flex-wrap:wrap}
-  .code-chip{
-    display:inline-flex; align-items:center; gap:8px; border:1px dashed rgba(251,191,36,.55);
-    background:rgba(251,191,36,.1); color:#fde68a; border-radius:999px; padding:7px 14px;
-    font-weight:700; letter-spacing:.18em; font-size:.95rem;
-  }
-  .code-chip svg{width:15px;height:15px;stroke:currentColor}
-  .call-main{flex:1; display:flex; gap:14px; padding:6px 18px; max-width:1400px; width:100%; margin:0 auto; min-height:0}
-  #grid{
-    flex:1; display:grid; gap:12px; align-content:center; justify-content:center;
-    overflow-y:auto; padding:6px 2px; min-width:0;
-  }
-  #grid[data-count="1"]{grid-template-columns:minmax(0,760px)}
-  #grid[data-count="2"]{grid-template-columns:repeat(2,minmax(0,560px))}
-  #grid[data-count="3"],#grid[data-count="4"]{grid-template-columns:repeat(2,minmax(0,520px))}
-  #grid[data-count="5"],#grid[data-count="6"]{grid-template-columns:repeat(3,minmax(0,420px))}
-  #grid[data-count="7"],#grid[data-count="8"],#grid[data-count="9"]{grid-template-columns:repeat(4,minmax(0,340px))}
-  .tile{
-    position:relative; border-radius:18px; overflow:hidden; background:#0d1531;
-    border:2px solid rgba(255,255,255,.1); aspect-ratio:16/10; min-height:0;
-    transition:border-color .15s ease, box-shadow .15s ease;
-  }
-  .tile.speaking{border-color:var(--teal); box-shadow:0 0 0 3px rgba(45,212,191,.35), 0 14px 34px rgba(0,0,0,.45)}
-  .tile video{width:100%; height:100%; object-fit:cover; display:block; background:#0d1531}
-  .tile.me video{transform:scaleX(-1)}
-  .tile.me.screen video{transform:none}
-  .tile .avatar-layer{
-    position:absolute; inset:0; display:none; place-items:center;
-    background:radial-gradient(420px 260px at 50% 38%,#2e1065,#0d1531 78%);
-  }
-  .tile.cam-off .avatar-layer{display:grid}
-  .tile.cam-off video{visibility:hidden}
-  .tile .avatar-layer .av{
-    width:84px;height:84px;border-radius:50%;display:grid;place-items:center;
-    font-family:"Baloo Da 2",sans-serif;font-size:2rem;font-weight:700;color:#0b1226;
-    border:3px solid rgba(255,255,255,.7);
-  }
-  .tile .name-tag{
-    position:absolute; left:10px; bottom:10px; display:flex; align-items:center; gap:7px;
-    background:rgba(2,6,18,.66); padding:5px 12px 5px 10px; border-radius:999px; font-weight:600; font-size:.9rem;
-    max-width:calc(100% - 20px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  }
-  .tile .name-tag svg{width:15px;height:15px;stroke:var(--coral);display:none;flex:none}
-  .tile.muted .name-tag svg{display:block}
-  .tile .hand-badge{
-    position:absolute; top:10px; left:10px; display:none; background:var(--amber); color:#451a03;
-    font-weight:700; font-size:.82rem; padding:4px 11px; border-radius:999px;
-  }
-  .tile.hand .hand-badge{display:block}
-  .tile .tile-actions{position:absolute; top:8px; right:8px; display:flex; gap:6px; opacity:0; transition:opacity .15s ease}
-  .tile:hover .tile-actions,.tile:focus-within .tile-actions{opacity:1}
-  @media (hover:none){.tile .tile-actions{opacity:.92}}
-  .tile .tile-actions button{
-    width:38px;height:38px;border-radius:50%;border:0;background:rgba(2,6,18,.7);color:#fff;
-    display:grid;place-items:center;font-size:.95rem;
-  }
-  .tile .tile-actions button svg{width:18px;height:18px;stroke:#fff}
-  .tile.waiting{
-    display:grid; place-items:center; text-align:center; padding:24px; aspect-ratio:auto; min-height:100%;
-    border:2px dashed rgba(45,212,191,.45); background:rgba(45,212,191,.05);
-  }
-  .radar{position:relative; width:96px; height:96px; margin:0 auto 14px}
-  .radar::before,.radar::after{content:""; position:absolute; inset:0; border-radius:50%; border:2px solid rgba(45,212,191,.6); animation:radar 2.2s ease-out infinite}
-  .radar::after{animation-delay:1.1s}
-  .radar .core{position:absolute; inset:34px; border-radius:50%; background:linear-gradient(135deg,var(--teal),var(--sky)); display:grid; place-items:center}
-  .radar .core svg{width:26px;height:26px;stroke:#04211d}
-  @keyframes radar{from{transform:scale(.35);opacity:1}to{transform:scale(1.25);opacity:0}}
-  .tile.waiting h3{font-size:1.25rem; margin-bottom:6px}
-  .tile.waiting p{color:var(--muted); margin:0 0 16px; line-height:1.65}
-
-  /* chat */
-  #chat{
-    width:320px; flex:none; display:none; flex-direction:column; min-height:0;
-    background:rgba(255,255,255,.05); border:1px solid var(--line); border-radius:18px; overflow:hidden;
-  }
-  #chat.show{display:flex}
-  .chat-head{display:flex; align-items:center; justify-content:space-between; padding:13px 16px; border-bottom:1px solid var(--line)}
-  .chat-head h3{font-size:1.05rem}
-  .chat-head button{border:0;background:transparent;color:var(--muted);width:38px;height:38px;display:grid;place-items:center;border-radius:10px}
-  .chat-head button svg{width:19px;height:19px;stroke:currentColor}
-  #chatMsgs{flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; min-height:0}
-  .msg{max-width:88%; background:rgba(255,255,255,.08); border-radius:14px 14px 14px 4px; padding:8px 12px; line-height:1.55; word-break:break-word}
-  .msg.mine{align-self:flex-end; background:linear-gradient(92deg,#0d9488,#0284c7); border-radius:14px 14px 4px 14px}
-  .msg .who{font-size:.76rem; font-weight:700; color:var(--amber); margin-bottom:2px}
-  .msg.mine .who{color:#bae6fd}
-  .msg.sys{align-self:center; background:transparent; color:var(--faint); font-size:.84rem; text-align:center}
-  .chat-input{display:flex; gap:8px; padding:12px; border-top:1px solid var(--line)}
-  .chat-input input{flex:1; min-height:46px; padding:10px 13px}
-  .chat-input button{
-    flex:none; width:48px; height:48px; border-radius:13px; border:0; color:#fff;
-    background:linear-gradient(92deg,#0d9488,#0284c7); display:grid; place-items:center;
-  }
-  .chat-input button svg{width:21px;height:21px;stroke:#fff}
-
-  .call-controls{
-    position:relative; display:flex; justify-content:center; align-items:flex-end; gap:12px; flex-wrap:wrap;
-    padding:12px 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  }
-  .controls-pill{
-    display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center;
-    background:rgba(10,16,38,.82); border:1px solid var(--line); border-radius:999px; padding:10px 14px;
-    backdrop-filter:blur(12px); box-shadow:0 22px 50px rgba(0,0,0,.5);
-  }
-  .controls-pill .ctl{width:54px;height:54px}
-  .ctl.leave{background:var(--danger); border-color:var(--danger); color:#fff; width:70px; border-radius:999px}
-  .ctl.skip{background:linear-gradient(92deg,#e11d48,#9333ea); border-color:transparent; color:#fff; width:auto; padding:0 20px; border-radius:999px; font-weight:700; font-size:.98rem; display:flex; gap:8px}
-  .ctl.skip svg{width:20px;height:20px}
-  #reactionBar{
-    position:absolute; bottom:calc(100% - 4px); left:50%; transform:translateX(-50%) translateY(8px);
-    display:none; gap:4px; background:rgba(10,16,38,.94); border:1px solid var(--line);
-    border-radius:999px; padding:8px 10px; box-shadow:0 18px 44px rgba(0,0,0,.55); z-index:5;
-  }
-  #reactionBar.show{display:flex}
-  #reactionBar button{border:0;background:transparent;font-size:1.55rem;width:46px;height:46px;border-radius:50%}
-  #reactionBar button:hover{background:rgba(255,255,255,.12)}
-  .float-reaction{
-    position:fixed; z-index:60; font-size:2.1rem; pointer-events:none;
-    animation:rise 2.4s ease-out forwards;
-  }
-  @keyframes rise{0%{transform:translateY(0) scale(.7);opacity:0}15%{opacity:1;transform:translateY(-30px) scale(1.15)}100%{transform:translateY(-230px) scale(1);opacity:0}}
-
-  #toast{
-    position:fixed; left:50%; bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    transform:translateX(-50%) translateY(20px); z-index:80; background:#131c38; color:var(--ink);
-    border:1px solid var(--line); border-radius:14px; padding:13px 20px; font-weight:600;
-    box-shadow:0 20px 50px rgba(0,0,0,.55); opacity:0; pointer-events:none; transition:all .25s ease;
-    max-width:min(92vw,480px); text-align:center; line-height:1.55;
-  }
-  #toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
-
-  @media (max-width:920px){
-    #home{grid-template-columns:1fr; gap:30px; min-height:0; padding-top:8px}
-    .orbit{display:none}
-    .hero p.lead{font-size:1.04rem}
-    .hero-points span{flex:1 1 42%; font-size:.9rem; padding:9px 11px}
-    .tabs button{font-size:.92rem; gap:6px; padding:11px 4px; white-space:nowrap}
-    .tabs button svg{width:17px;height:17px}
-    #chat{position:fixed; top:0; right:0; bottom:0; width:min(88vw,340px); z-index:45; border-radius:0; background:#0d1531}
-    #grid[data-count="3"],#grid[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
-    #grid[data-count="5"],#grid[data-count="6"]{grid-template-columns:repeat(2,minmax(0,1fr))}
-    #grid[data-count="7"],#grid[data-count="8"],#grid[data-count="9"]{grid-template-columns:repeat(2,minmax(0,1fr))}
-    #grid[data-count="2"]{grid-template-columns:minmax(0,1fr)}
-    .tile{aspect-ratio:4/3}
-    .tile .avatar-layer .av{width:62px;height:62px;font-size:1.5rem}
-    .controls-pill{gap:6px; padding:8px 10px; border-radius:28px}
-    .controls-pill .ctl{width:48px;height:48px}
-    .controls-pill .ctl.leave{width:60px}
-    .controls-pill .ctl.skip{width:48px; padding:0; justify-content:center}
-    .skip-label{display:none}
-    .call-main{padding:4px 12px}
-    .call-top{padding:12px 14px 8px}
-    .float-word{display:none}
-  }
-  @media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
-  }
+:root{--bg:#07151f;--card:#0d2436;--card2:#123048;--ink:#eaf6ff;--muted:#9fc3d9;--teal:#2dd4bf;--blue:#38bdf8;--amber:#fbbf24;--red:#f87171;--radius:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Hind Siliguri',system-ui,sans-serif;background:radial-gradient(1000px 600px at 80% -10%,#134e4a55,transparent),radial-gradient(800px 500px at 0% 110%,#1e3a8a55,transparent),var(--bg);color:var(--ink);min-height:100vh}
+button,input{font-family:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+/* permanent nav */
+.perm-nav{position:fixed;top:.8rem;left:.8rem;z-index:200;display:flex;gap:.5rem}
+.perm-nav button{display:inline-flex;align-items:center;gap:.4rem;border:1px solid #ffffff2a;background:#0d2436e6;backdrop-filter:blur(10px);color:var(--ink);font-weight:700;padding:.55rem 1.05rem;border-radius:999px;box-shadow:0 10px 28px #0008;transition:transform .2s}
+.perm-nav button:hover{transform:translateY(-2px)}
+.wrap{max-width:1080px;margin:auto;padding:5.2rem 1rem 3rem}
+.hero{text-align:center;margin-bottom:1.6rem}
+.hero h1{font-family:'Baloo Da 2',cursive;font-size:clamp(2.2rem,6vw,3.6rem);line-height:1.2}
+.grad{background:linear-gradient(92deg,var(--teal),var(--blue),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);max-width:60ch;margin:.5rem auto 0}
+.card{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid #ffffff14;border-radius:26px;padding:clamp(1.2rem,3.5vw,2rem);box-shadow:0 24px 60px #0009}
+label.lbl{display:block;font-weight:700;margin:1.1rem 0 .5rem}
+input[type=text]{width:100%;padding:.85rem 1.05rem;border-radius:14px;border:2px solid #ffffff22;background:#07151f;color:var(--ink);font-size:1rem}
+input[type=text]:focus{outline:none;border-color:var(--teal)}
+.chips{display:flex;flex-wrap:wrap;gap:.55rem}
+.chips button{border:2px solid #ffffff22;background:#07151f;color:var(--ink);padding:.5rem 1.05rem;border-radius:999px;font-weight:600;transition:all .2s}
+.chips button.active{border-color:var(--teal);background:#2dd4bf22;color:#99f6e4}
+.add-row{display:flex;gap:.55rem;margin-top:.7rem}
+.add-row input{flex:1}
+.btn{border:0;border-radius:999px;padding:.8rem 1.6rem;font-weight:700;font-size:1rem;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:linear-gradient(92deg,#0d9488,#0284c7);color:#fff;box-shadow:0 14px 34px #0284c755}
+.btn-ghost{background:#ffffff14;color:var(--ink);border:1px solid #ffffff2a}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.4rem}
+.mode{background:#07151f;border:2px solid #ffffff1a;border-radius:22px;padding:1.4rem 1.1rem;text-align:center;color:var(--ink);transition:all .25s}
+.mode:hover{transform:translateY(-4px);border-color:var(--teal)}
+.mode .ic{font-size:2.2rem;display:block;margin-bottom:.5rem}
+.mode h3{font-size:1.15rem;margin-bottom:.35rem}
+.mode p{color:var(--muted);font-size:.92rem;line-height:1.6}
+.preview{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;align-items:center}
+.video-box{position:relative;border-radius:22px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.video-box video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.video-box .tag{position:absolute;left:.8rem;bottom:.8rem;background:#000a;padding:.25rem .8rem;border-radius:999px;font-weight:600}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.icon-btn{width:52px;height:52px;border-radius:50%;border:1px solid #ffffff2a;background:#ffffff14;color:#fff;font-size:1.25rem}
+.icon-btn.off{background:#7f1d1d;border-color:#f87171}
+/* call screen */
+.call-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.status{display:inline-flex;align-items:center;gap:.5rem;font-weight:700}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--amber);animation:pulse 1.2s infinite}
+.dot.ok{background:#34d399;animation:none}.dot.err{background:var(--red);animation:none}
+@keyframes pulse{50%{opacity:.35}}
+.grid{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.tile{position:relative;border-radius:20px;overflow:hidden;background:#0a1e2e;aspect-ratio:4/3;border:1px solid #ffffff14}
+.tile video{width:100%;height:100%;object-fit:cover}
+.tile.me video{transform:scaleX(-1)}
+.tile .tag{position:absolute;left:.7rem;bottom:.7rem;background:#000a;padding:.2rem .75rem;border-radius:999px;font-size:.9rem;font-weight:600}
+.tile .avatar{position:absolute;inset:0;display:grid;place-items:center;font-size:3.4rem;font-family:'Baloo Da 2',cursive}
+.waiting{display:grid;place-items:center;text-align:center;padding:2rem 1.2rem;border:2px dashed #2dd4bf55;border-radius:20px;background:#0a1e2e}
+.radar{width:84px;height:84px;margin:0 auto 1rem;border-radius:50%;border:3px solid var(--teal);display:grid;place-items:center;font-size:2rem;animation:pulse 1.4s infinite}
+.controls{display:flex;justify-content:center;gap:.7rem;flex-wrap:wrap;margin-top:1.2rem}
+.chat{margin-top:1.2rem;background:#07151f;border:1px solid #ffffff14;border-radius:20px;padding:1rem}
+.chat-log{height:190px;overflow:auto;display:flex;flex-direction:column;gap:.45rem;margin-bottom:.8rem}
+.msg{max-width:82%;padding:.5rem .9rem;border-radius:16px;background:var(--card2);line-height:1.55}
+.msg.me{align-self:flex-end;background:#0d9488;color:#fff}
+.msg.sys{align-self:center;background:transparent;color:var(--muted);font-size:.88rem;text-align:center}
+.msg b{display:block;font-size:.8rem;color:var(--amber)}
+.msg.me b{color:#ccfbf1}
+.chat-row{display:flex;gap:.55rem}.chat-row input{flex:1}
+.toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);background:#0d2436;border:1px solid var(--teal);color:var(--ink);padding:.7rem 1.3rem;border-radius:999px;z-index:300;box-shadow:0 16px 40px #000a;font-weight:600;max-width:92vw;text-align:center}
+@media(max-width:760px){.modes{grid-template-columns:1fr}.preview{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<canvas id="bgCanvas" aria-hidden="true"></canvas>
-<div class="glow a" aria-hidden="true"></div>
-<div class="glow b" aria-hidden="true"></div>
-<div class="glow c" aria-hidden="true"></div>
-<span class="float-word" style="top:12%;left:4%;font-size:1.5rem;--r:-8deg" aria-hidden="true">চা</span>
-<span class="float-word" style="top:70%;left:3%;font-size:1.3rem;--r:6deg;animation-delay:1.4s" aria-hidden="true">গল্প</span>
-<span class="float-word" style="top:16%;right:4%;font-size:1.4rem;--r:7deg;animation-delay:.8s" aria-hidden="true">হাসি</span>
-<span class="float-word" style="top:78%;right:5%;font-size:1.25rem;--r:-6deg;animation-delay:2.1s" aria-hidden="true">গান</span>
 
-<div class="wrap">
-  <!-- ================= HOME ================= -->
-  <main id="home">
-    <section class="hero">
-      <span class="badge"><span class="dot"></span> লাইভ গ্রুপ ভিডিও আড্ডা</span>
-      <h1>অচেনা মানুষ,<br><span class="grad">চেনা আড্ডা।</span></h1>
-      <p class="lead">অ্যাকাউন্ট ছাড়াই অ্যানোনিমাসভাবে নতুন মানুষের সাথে গ্রুপ ভিডিও কলে আড্ডা দিন — একসাথে সর্বোচ্চ <strong>৮ জন</strong>। আবার নিজের কোড বানিয়ে বন্ধুদেরও একই রুমে ডেকে নিতে পারবেন।</p>
-      <div class="hero-points">
-        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> সর্বোচ্চ ৮ জন একসাথে</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> অ্যাকাউন্ট লাগবে না</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg> কোড দিয়ে প্রাইভেট রুম</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> কলের পাশাপাশি চ্যাট</span>
+<nav class="perm-nav" aria-label="স্থায়ী নেভিগেশন">
+  <button type="button" id="homeBtn">🏠 হোম</button>
+  <button type="button" id="backBtn">⬅️ পেছনে</button>
+</nav>
+
+<main class="wrap">
+  <!-- HOME -->
+  <section id="screen-home">
+    <div class="hero">
+      <h1>Naim's <span class="grad">আড্ডা</span> 💬</h1>
+      <p>অচেনা মানুষের সাথে সরাসরি ভিডিও আড্ডা। একজন খুঁজলেই দুজনের ম্যাচ হয়ে যাবে, চাইলে সর্বোচ্চ ৮ জনের গ্রুপ আড্ডাও হবে। নাম-পরিচয় গোপন থাকে।</p>
+    </div>
+    <div class="card">
+      <label class="lbl" for="nameInput">আপনার ছদ্মনাম</label>
+      <input type="text" id="nameInput" maxlength="24" placeholder="যেমন: আড্ডাবাজ নাইম">
+      <label class="lbl">পছন্দের বিষয় বাছুন <small style="color:var(--muted)">(একই বিষয়ের মানুষ আগে ম্যাচ হবে)</small></label>
+      <div class="chips" id="interestChips"></div>
+      <div class="add-row">
+        <input type="text" id="customInterest" maxlength="30" placeholder="নিজের পছন্দের বিষয় লিখুন…">
+        <button class="btn btn-ghost" type="button" id="addInterestBtn">➕ যোগ করুন</button>
       </div>
-      <div class="orbit" aria-hidden="true">
-        <div class="ring"></div>
-        <div class="face" style="left:2%;top:38%;background:#5eead4">ন</div>
-        <div class="face" style="left:24%;top:2%;background:#fda4af;animation-delay:.7s">র</div>
-        <div class="face" style="left:47%;top:52%;background:#fcd34d;animation-delay:1.3s">স</div>
-        <div class="face" style="left:70%;top:4%;background:#93c5fd;animation-delay:.4s">ত</div>
-        <div class="face" style="left:90%;top:40%;background:#c4b5fd;animation-delay:1.8s">ম</div>
-      </div>
-    </section>
-
-    <section class="panel" aria-label="আড্ডা শুরু করুন">
-      <h2>আড্ডা শুরু করুন</h2>
-      <p class="sub">একটা ছদ্মনাম বেছে নিন — আসল নাম দেওয়ার দরকার নেই।</p>
-
-      <label class="field-label" for="nickInput">আপনার ছদ্মনাম</label>
-      <div class="name-row">
-        <div class="avatar-dot" id="nickAvatar" aria-hidden="true">ন</div>
-        <input type="text" id="nickInput" maxlength="24" autocomplete="off" placeholder="ছদ্মনাম লিখুন" />
-        <button class="icon-btn" id="shuffleName" type="button" aria-label="নতুন ছদ্মনাম বানান" title="নতুন ছদ্মনাম">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+      <div class="modes">
+        <button class="mode" type="button" data-mode="duo">
+          <span class="ic">👥</span><h3>১-১ আড্ডা খুঁজুন</h3>
+          <p>একজন সঙ্গীর সাথে সরাসরি ভিডিও ও চ্যাট। দুজন খুঁজলেই অটোমেটিক ম্যাচ।</p>
+        </button>
+        <button class="mode" type="button" data-mode="group">
+          <span class="ic">🎉</span><h3>গ্রুপ আড্ডা</h3>
+          <p>পছন্দের বিষয়ে সর্বোচ্চ ৮ জন একসাথে আড্ডা দেবেন।</p>
+        </button>
+        <button class="mode" type="button" data-mode="code">
+          <span class="ic">🔑</span><h3>কোড দিয়ে রুম</h3>
+          <p>বন্ধুদের সাথে নিজের রুম বানান বা কোড দিয়ে ঢুকুন।</p>
         </button>
       </div>
-
-      <div class="tabs" role="tablist" aria-label="আড্ডার ধরন">
-        <button type="button" id="tabAnon" class="active" role="tab" aria-selected="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M12 2a10 10 0 0 1 10 10"/><path d="M12 22A10 10 0 0 1 2 12"/><path d="M12 6a6 6 0 0 1 6 6"/><path d="M12 18a6 6 0 0 1-6-6"/></svg>
-          অ্যানোনিমাস আড্ডা
-        </button>
-        <button type="button" id="tabFriends" role="tab" aria-selected="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          বন্ধুদের রুম
-        </button>
+      <div class="add-row hidden" id="codeRow">
+        <input type="text" id="codeInput" maxlength="24" placeholder="রুমের কোড লিখুন (খালি রাখলে নতুন রুম তৈরি হবে)">
+        <button class="btn btn-primary" type="button" id="codeGoBtn">রুমে ঢুকুন</button>
       </div>
+    </div>
+  </section>
 
-      <!-- anonymous -->
-      <div id="paneAnon">
-        <span class="field-label">কী নিয়ে আড্ডা দিতে চান?</span>
-        <div class="chips" id="interestChips"></div>
-        <button class="big-btn" id="findAnon" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-          আড্ডা খুঁজুন
-        </button>
-        <p class="note">একই আগ্রহ বেছে নেওয়া মানুষদের সাথেই আপনি এক রুমে পড়বেন। রুমে সর্বোচ্চ ৮ জন থাকতে পারবেন।</p>
+  <!-- PREVIEW -->
+  <section id="screen-preview" class="hidden">
+    <div class="hero"><h1>ঢোকার আগে <span class="grad">নিজেকে দেখুন</span></h1>
+    <p id="previewSub">ক্যামেরা-মাইক ঠিক আছে কি না দেখে নিন।</p></div>
+    <div class="card preview">
+      <div class="video-box">
+        <video id="previewVideo" autoplay playsinline muted></video>
+        <span class="tag" id="previewTag">আপনি</span>
       </div>
-
-      <!-- friends -->
-      <div id="paneFriends" class="hidden">
-        <button class="big-btn coral" id="createRoom" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-          নতুন রুম তৈরি করুন
-        </button>
-        <div class="my-code" id="myCodeBox">
-          <div><small>আপনার রুমের কোড — বন্ধুদের পাঠিয়ে দিন</small><span class="code" id="myCodeText">------</span></div>
-          <button class="copy-btn" id="copyMyCode" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            কপি
-          </button>
+      <div>
+        <h2 id="previewTitle">আড্ডায় ঢুকুন</h2>
+        <p style="color:var(--muted);margin-top:.5rem;line-height:1.7">ক্যামেরা না দিলেও ঢুকতে পারবেন — তখন সবাই আপনার ছদ্মনামের অক্ষর দেখবে, কথা আর চ্যাট চলবে।</p>
+        <div class="row">
+          <button class="icon-btn" id="pvMic" type="button" title="মাইক">🎙️</button>
+          <button class="icon-btn" id="pvCam" type="button" title="ক্যামেরা">📷</button>
         </div>
-        <div class="divider">অথবা বন্ধুর কোড দিয়ে ঢুকুন</div>
-        <div class="code-row">
-          <input type="text" id="joinCodeInput" maxlength="8" autocomplete="off" placeholder="কোড লিখুন" aria-label="রুমের কোড" />
-          <button id="joinRoomBtn" type="button">ঢুকুন</button>
-        </div>
-        <p class="note">কোড জানা মানুষ ছাড়া কেউ এই রুমে ঢুকতে পারবে না।</p>
-      </div>
-
-      <div class="safety">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <span>নিরাপদে আড্ডা দিন: ফোন নম্বর, ঠিকানা বা ব্যক্তিগত তথ্য শেয়ার করবেন না। কেউ বিরক্ত করলে তার টাইলে ব্লক বোতাম চাপুন, অথবা কল ছেড়ে বেরিয়ে আসুন।</span>
-      </div>
-    </section>
-  </main>
-</div>
-
-<!-- ================= PREVIEW ================= -->
-<div class="overlay" id="previewOverlay" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
-  <div class="preview-card">
-    <h2 id="previewTitle">ঢোকার আগে একবার দেখে নিন</h2>
-    <p class="sub" id="previewSub">ক্যামেরা ও মাইক ঠিক আছে কি না দেখে নিন।</p>
-    <div class="preview-stage">
-      <video id="previewVideo" autoplay playsinline muted></video>
-      <div class="preview-fallback hidden" id="previewFallback">
-        <div>
-          <div class="big-avatar" id="previewAvatar">ন</div>
-          <p id="previewFallbackText">ক্যামেরা বন্ধ আছে — এভাবেও আড্ডায় ঢুকতে পারবেন, সবাই আপনার ছদ্মনামের অক্ষর দেখতে পাবেন।</p>
+        <div class="row">
+          <button class="btn btn-primary" type="button" id="joinBtn">🎥 আড্ডায় ঢুকুন</button>
+          <button class="btn btn-ghost" type="button" id="previewBackBtn">পেছনে যান</button>
         </div>
       </div>
-      <span class="preview-name" id="previewName">আপনি</span>
     </div>
-    <div class="preview-controls">
-      <div class="ctl-wrap">
-        <button class="ctl" id="previewMic" type="button" aria-label="মাইক চালু/বন্ধ">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-        </button><span class="ctl-label">মাইক</span>
-      </div>
-      <div class="ctl-wrap">
-        <button class="ctl" id="previewCam" type="button" aria-label="ক্যামেরা চালু/বন্ধ">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-        </button><span class="ctl-label">ক্যামেরা</span>
-      </div>
-    </div>
-    <div class="preview-actions">
-      <button class="ghost-btn" id="previewBack" type="button">ফিরে যান</button>
-      <button class="big-btn" id="previewJoin" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-        আড্ডায় ঢুকুন
-      </button>
-    </div>
-  </div>
-</div>
+  </section>
 
-<!-- ================= CALL ================= -->
-<section id="call" aria-label="ভিডিও কল">
-  <div class="call-top">
-    <div class="room-title"><span class="status-dot" id="statusDot"></span><span id="roomTitle">আড্ডা</span></div>
-    <div class="call-meta">
-      <span id="statusText">সংযোগ হচ্ছে…</span>
-      <span id="peopleCount"></span>
-      <span id="callTimer">০০:০০</span>
-      <button class="code-chip hidden" id="roomCodeChip" type="button" title="কোড কপি করুন">
-        <span id="roomCodeText"></span>
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-      </button>
+  <!-- CALL -->
+  <section id="screen-call" class="hidden">
+    <div class="call-head">
+      <span class="status"><span class="dot" id="statusDot"></span><span id="statusText">সংযোগ হচ্ছে…</span></span>
+      <span id="peopleCount" style="color:var(--muted);font-weight:600"></span>
+      <span id="timer" style="color:var(--muted);font-weight:600"></span>
     </div>
-  </div>
-
-  <div class="call-main">
-    <div id="grid" data-count="1"></div>
-    <aside id="chat" aria-label="চ্যাট">
-      <div class="chat-head">
-        <h3>আড্ডার চ্যাট</h3>
-        <button id="chatClose" type="button" aria-label="চ্যাট বন্ধ করুন">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-      <div id="chatMsgs"></div>
-      <form class="chat-input" id="chatForm">
-        <input type="text" id="chatText" maxlength="500" autocomplete="off" placeholder="মেসেজ লিখুন…" aria-label="মেসেজ" />
-        <button type="submit" aria-label="পাঠান">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        </button>
+    <div class="grid" id="grid"></div>
+    <div class="controls">
+      <button class="icon-btn" id="btnMic" type="button" title="মাইক চালু/বন্ধ">🎙️</button>
+      <button class="icon-btn" id="btnCam" type="button" title="ক্যামেরা চালু/বন্ধ">📷</button>
+      <button class="btn btn-ghost hidden" id="btnNext" type="button">⏭️ পরের জন</button>
+      <button class="btn" id="btnLeave" type="button" style="background:#dc2626;color:#fff">📞 আড্ডা ছাড়ুন</button>
+    </div>
+    <div class="chat">
+      <div class="chat-log" id="chatLog"></div>
+      <form class="chat-row" id="chatForm">
+        <input type="text" id="chatInput" maxlength="500" placeholder="বার্তা লিখুন…" autocomplete="off">
+        <button class="btn btn-primary" type="submit">পাঠান</button>
       </form>
-    </aside>
-  </div>
-
-  <div class="call-controls">
-    <div id="reactionBar" aria-label="রিঅ্যাকশন পাঠান"></div>
-    <div class="controls-pill">
-      <button class="ctl" id="btnMic" type="button" aria-label="মাইক চালু/বন্ধ" title="মাইক">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-      </button>
-      <button class="ctl" id="btnCam" type="button" aria-label="ক্যামেরা চালু/বন্ধ" title="ক্যামেরা">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-      </button>
-      <button class="ctl hidden" id="btnScreen" type="button" aria-label="স্ক্রিন শেয়ার" title="স্ক্রিন শেয়ার">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-      </button>
-      <button class="ctl" id="btnHand" type="button" aria-label="হাত তুলুন" title="হাত তুলুন">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6.5a1.5 1.5 0 0 0-3 0V11m0-5.5v-2a1.5 1.5 0 0 0-3 0V11m0-7.5a1.5 1.5 0 0 0-3 0V12m6-1a1.5 1.5 0 0 1 3 0v3c0 4-2.5 7-7 7s-6-2-8-6l-1.6-3.6A1.6 1.6 0 0 1 4.6 9.2L7 12V6.5a1.5 1.5 0 0 1 3 0"/></svg>
-      </button>
-      <button class="ctl" id="btnReact" type="button" aria-label="রিঅ্যাকশন" title="রিঅ্যাকশন">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
-      </button>
-      <button class="ctl" id="btnChat" type="button" aria-label="চ্যাট খুলুন/বন্ধ করুন" title="চ্যাট">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-      </button>
-      <button class="ctl skip hidden" id="btnSkip" type="button" title="নতুন আড্ডা খুঁজুন">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
-        <span class="skip-label">নতুন আড্ডা</span>
-      </button>
-      <button class="ctl leave" id="btnLeave" type="button" aria-label="কল ছাড়ুন" title="কল ছাড়ুন">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(135deg)"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-      </button>
     </div>
-  </div>
-</section>
-
-<div id="toast" role="status" aria-live="polite"></div>
+  </section>
+</main>
+<div class="toast hidden" id="toast"></div>
 
 <script>
-(function(){
 "use strict";
-var $ = function(id){ return document.getElementById(id); };
-var BN = "০১২৩৪৫৬৭৮৯";
-function bnNum(n){ return String(n).replace(/\d/g, function(d){ return BN[d]; }); }
-function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
-function esc(s){ var d=document.createElement("div"); d.textContent=s==null?"":String(s); return d.innerHTML; }
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const bn = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.remove("hidden"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.add("hidden"),3200); }
 
-/* ---------------- background constellation ---------------- */
-(function(){
-  var canvas = $("bgCanvas"), ctx = canvas.getContext("2d");
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var W, H, nodes = [];
-  function resize(){
-    W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight;
-    var count = Math.min(64, Math.floor(W*H/26000));
-    nodes = [];
-    for(var i=0;i<count;i++) nodes.push({
-      x:Math.random()*W, y:Math.random()*H,
-      vx:(Math.random()-.5)*.32, vy:(Math.random()-.5)*.32,
-      r:Math.random()*1.9+.7, hue:[174,199,262,350,42][i%5]
-    });
-  }
-  function frame(){
-    ctx.clearRect(0,0,W,H);
-    var i,j,a,b,dx,dy,d;
-    for(i=0;i<nodes.length;i++){ a=nodes[i];
-      a.x+=a.vx; a.y+=a.vy;
-      if(a.x<0||a.x>W) a.vx*=-1;
-      if(a.y<0||a.y>H) a.vy*=-1;
-    }
-    for(i=0;i<nodes.length;i++) for(j=i+1;j<nodes.length;j++){
-      a=nodes[i]; b=nodes[j]; dx=a.x-b.x; dy=a.y-b.y; d=dx*dx+dy*dy;
-      if(d<150*150){
-        ctx.strokeStyle="rgba(94,234,212,"+(0.13*(1-d/22500))+")";
-        ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
-      }
-    }
-    for(i=0;i<nodes.length;i++){ a=nodes[i];
-      ctx.fillStyle="hsla("+a.hue+",85%,72%,.75)";
-      ctx.beginPath(); ctx.arc(a.x,a.y,a.r,0,Math.PI*2); ctx.fill();
-    }
-    if(!reduce) requestAnimationFrame(frame);
-  }
-  resize(); window.addEventListener("resize", resize); frame();
-})();
+/* ICE: STUN + TURN (মোবাইল নেটওয়ার্ক/CGNAT-এও যেন সংযোগ হয় — আগের সমস্যার মূল কারণ ছিল TURN না থাকা) */
+const ICE = { iceServers: [
+  { urls: ["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"] },
+  { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "turn:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+]};
+const peerOpts = () => ({ debug: 0, config: ICE });
 
-/* ---------------- identity ---------------- */
-var NAME_A=["নীল","মেঘ","চাঁদ","তারা","নদী","হাওয়া","রোদ","শিশির","কুয়াশা","বৃষ্টি","সন্ধ্যা","ভোর","আকাশ","সাগর","পাহাড়","বন"];
-var NAME_B=["পাখি","বন্ধু","পথিক","গল্প","সুর","মন","ছায়া","আলো","ঢেউ","ফুল","পাতা","মেঘ","তারা","হাসি"];
-var myHue = Math.floor(Math.random()*360);
-function genName(){
-  return NAME_A[Math.floor(Math.random()*NAME_A.length)]+" "+NAME_B[Math.floor(Math.random()*NAME_B.length)]+" "+bnNum(Math.floor(10+Math.random()*90));
-}
-function avatarColor(hue){ return "hsl("+hue+",80%,72%)"; }
-function refreshNickUI(){
-  var name = $("nickInput").value.trim() || "আপনি";
-  var first = Array.from(name)[0] || "আ";
-  var av = $("nickAvatar"); av.textContent = first; av.style.background = avatarColor(myHue);
-  $("previewName").textContent = name;
-  var pa = $("previewAvatar"); pa.textContent = first; pa.style.background = avatarColor(myHue);
-}
-$("nickInput").value = genName();
-refreshNickUI();
-$("nickInput").addEventListener("input", refreshNickUI);
-$("shuffleName").addEventListener("click", function(){
-  myHue = Math.floor(Math.random()*360);
-  $("nickInput").value = genName(); refreshNickUI();
-});
-function myName(){ return $("nickInput").value.trim() || genName(); }
-
-/* ---------------- toast ---------------- */
-var toastTimer=null;
-function toast(msg){
-  var t=$("toast"); t.textContent=msg; t.classList.add("show");
-  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove("show"); }, 3600);
-}
-function copyText(text, okMsg){
-  function done(){ toast(okMsg); }
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
-  } else fallback();
-  function fallback(){
-    var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
-    document.body.appendChild(ta); ta.select();
-    try{ document.execCommand("copy"); done(); }catch(e){ toast("কোডটি হলো: "+text); }
-    ta.remove();
-  }
-}
-
-/* ---------------- tabs & interests ---------------- */
-var INTERESTS=[
-  {id:"adda",   label:"সাধারণ আড্ডা", icon:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>'},
-  {id:"cha",    label:"চা আড্ডা",     icon:'<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>'},
-  {id:"gaan",   label:"গান-বাজনা",   icon:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'},
-  {id:"pora",   label:"পড়াশোনা",    icon:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>'},
-  {id:"cinema", label:"সিনেমা",      icon:'<rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/>'},
-  {id:"game",   label:"গেমিং",       icon:'<line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>'}
-];
-var selectedInterest = INTERESTS[0];
-var chipsBox = $("interestChips");
-INTERESTS.forEach(function(it, idx){
-  var b=document.createElement("button"); b.type="button";
-  if(idx===0) b.className="active";
-  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+it.icon+"</svg>"+esc(it.label);
-  b.addEventListener("click", function(){
-    selectedInterest=it;
-    chipsBox.querySelectorAll("button").forEach(function(x){ x.classList.remove("active"); });
-    b.classList.add("active");
+/* ---------- interests ---------- */
+const DEFAULT_INTERESTS = ["আড্ডা","ক্রিকেট","ফুটবল","সিনেমা","গান","বই","ভ্রমণ","রান্না","গেমিং","পড়াশোনা","চাকরি","প্রযুক্তি"];
+let interests = new Set(JSON.parse(localStorage.getItem("adda-interests") || "[]"));
+let custom = JSON.parse(localStorage.getItem("adda-custom") || "[]");
+function renderInterests(){
+  const all = [...DEFAULT_INTERESTS, ...custom.filter(c => !DEFAULT_INTERESTS.includes(c))];
+  $("interestChips").innerHTML = all.map(i =>
+    `<button type="button" class="${interests.has(i) ? "active" : ""}" data-i="${esc(i)}">${esc(i)}</button>`).join("");
+  document.querySelectorAll("#interestChips button").forEach(b => b.onclick = () => {
+    interests.has(b.dataset.i) ? interests.delete(b.dataset.i) : interests.add(b.dataset.i);
+    localStorage.setItem("adda-interests", JSON.stringify([...interests]));
+    renderInterests();
   });
-  chipsBox.appendChild(b);
-});
-function setTab(anon){
-  $("tabAnon").classList.toggle("active", anon);
-  $("tabFriends").classList.toggle("active", !anon);
-  $("tabAnon").setAttribute("aria-selected", anon);
-  $("tabFriends").setAttribute("aria-selected", !anon);
-  $("paneAnon").classList.toggle("hidden", !anon);
-  $("paneFriends").classList.toggle("hidden", anon);
 }
-$("tabAnon").addEventListener("click", function(){ setTab(true); });
-$("tabFriends").addEventListener("click", function(){ setTab(false); });
-
-/* ---------------- media ---------------- */
-var localStream=null, camTrack=null, micTrack=null, fallbackVideoTrack=null, fallbackAudioTrack=null;
-var micOn=true, camOn=true, sharing=false, screenTrack=null, mediaReady=false, camDenied=false;
-
-function makeFallbackStream(){
-  var canvas=document.createElement("canvas"); canvas.width=640; canvas.height=400;
-  var c=canvas.getContext("2d");
-  function draw(){
-    var g=c.createLinearGradient(0,0,640,400);
-    g.addColorStop(0,"#1e1b4b"); g.addColorStop(1,"#0f766e");
-    c.fillStyle=g; c.fillRect(0,0,640,400);
-    c.fillStyle=avatarColor(myHue);
-    c.beginPath(); c.arc(320,175,72,0,Math.PI*2); c.fill();
-    c.fillStyle="#0b1226"; c.font="bold 74px 'Baloo Da 2',sans-serif";
-    c.textAlign="center"; c.textBaseline="middle";
-    c.fillText(Array.from(myName())[0]||"আ", 320, 182);
-    c.fillStyle="rgba(255,255,255,.92)"; c.font="600 30px 'Hind Siliguri',sans-serif";
-    c.fillText(myName(), 320, 292);
-  }
-  draw(); setInterval(draw, 2000);
-  var vs = canvas.captureStream ? canvas.captureStream(4) : null;
-  var tracks=[];
-  if(vs && vs.getVideoTracks().length){ fallbackVideoTrack=vs.getVideoTracks()[0]; tracks.push(fallbackVideoTrack); }
-  try{
-    var AC = window.AudioContext || window.webkitAudioContext;
-    var ac = new AC();
-    var osc = ac.createOscillator(), gain = ac.createGain(), dest = ac.createMediaStreamDestination();
-    gain.gain.value=0; osc.connect(gain); gain.connect(dest); osc.start();
-    fallbackAudioTrack = dest.stream.getAudioTracks()[0];
-    if(fallbackAudioTrack) tracks.push(fallbackAudioTrack);
-  }catch(e){}
-  return new MediaStream(tracks);
+$("addInterestBtn").onclick = addCustom;
+$("customInterest").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addCustom(); } });
+function addCustom(){
+  const v = $("customInterest").value.trim().slice(0, 30);
+  if (!v) return;
+  if (!custom.includes(v)) { custom.push(v); localStorage.setItem("adda-custom", JSON.stringify(custom)); }
+  interests.add(v); localStorage.setItem("adda-interests", JSON.stringify([...interests]));
+  $("customInterest").value = ""; renderInterests(); toast(`“${v}” বিষয় যোগ হলো ✓`);
 }
+renderInterests();
+$("nameInput").value = localStorage.getItem("adda-name") || "";
+const myName = () => ($("nameInput").value.trim() || "অজানা আড্ডাবাজ").slice(0, 24);
+const myHue = Math.floor(Math.random() * 360);
 
+/* ---------- screens / permanent nav ---------- */
+let screenStack = ["home"];
+function show(screen, push = true){
+  ["home","preview","call"].forEach(s => $("screen-" + s).classList.toggle("hidden", s !== screen));
+  if (push && screenStack[screenStack.length - 1] !== screen) screenStack.push(screen);
+  scrollTo({ top: 0, behavior: "smooth" });
+}
+$("homeBtn").onclick = () => { leaveCall(); screenStack = ["home"]; show("home", false); };
+$("backBtn").onclick = () => {
+  if (screenStack.length > 1) screenStack.pop();
+  const target = screenStack[screenStack.length - 1] || "home";
+  if (target !== "call") leaveCall();
+  show(target, false);
+};
+$("previewBackBtn").onclick = () => $("backBtn").click();
+
+/* ---------- local media ---------- */
+let localStream = null, micOn = true, camOn = true;
 async function ensureMedia(){
-  if(mediaReady && localStream) return;
-  localStream = new MediaStream();
-  var got=null;
-  if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
-    try{
-      got = await navigator.mediaDevices.getUserMedia({
-        video:{width:{ideal:1280},height:{ideal:720},facingMode:"user"},
-        audio:{echoCancellation:true,noiseSuppression:true}
-      });
-    }catch(e){
-      try{ got = await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e2){ got=null; }
-    }
+  if (localStream) return localStream;
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 } }, audio: true });
+  } catch {
+    try { localStream = await navigator.mediaDevices.getUserMedia({ audio: true }); camOn = false; }
+    catch { localStream = new MediaStream(); micOn = false; camOn = false; }
   }
-  var fb = makeFallbackStream();
-  if(got && got.getVideoTracks().length){ camTrack=got.getVideoTracks()[0]; localStream.addTrack(camTrack); camOn=true; camDenied=false; }
-  else if(fallbackVideoTrack){ localStream.addTrack(fallbackVideoTrack); camOn=false; camDenied=true; }
-  if(got && got.getAudioTracks().length){ micTrack=got.getAudioTracks()[0]; localStream.addTrack(micTrack); micOn=true; }
-  else if(fallbackAudioTrack){ localStream.addTrack(fallbackAudioTrack); micOn=false; }
-  mediaReady=true;
   syncMediaUI();
-}
-function replaceTrackInCalls(newTrack){
-  if(!newTrack) return;
-  S.calls.forEach(function(call){
-    try{
-      var pc = call.peerConnection; if(!pc) return;
-      pc.getSenders().forEach(function(sender){
-        if(sender.track && sender.track.kind===newTrack.kind) sender.replaceTrack(newTrack);
-      });
-    }catch(e){}
-  });
-}
-function setLocalVideoTrack(track){
-  localStream.getVideoTracks().forEach(function(t){ localStream.removeTrack(t); });
-  if(track) localStream.addTrack(track);
-  replaceTrackInCalls(track);
-  var pv=$("previewVideo"); if(pv) pv.srcObject=localStream;
-  if(S.tiles.me) S.tiles.me.video.srcObject=localStream;
-}
-function setLocalAudioTrack(track){
-  localStream.getAudioTracks().forEach(function(t){ localStream.removeTrack(t); });
-  if(track) localStream.addTrack(track);
-  replaceTrackInCalls(track);
-}
-async function toggleMic(){
-  await ensureMedia();
-  if(!micTrack){
-    try{
-      var s=await navigator.mediaDevices.getUserMedia({audio:true});
-      micTrack=s.getAudioTracks()[0]; setLocalAudioTrack(micTrack); micOn=true;
-    }catch(e){ toast("মাইকের অনুমতি পাওয়া যায়নি। ব্রাউজারের সেটিংসে মাইক চালু করুন।"); return; }
-  } else micOn=!micOn;
-  if(micTrack) micTrack.enabled=micOn;
-  syncMediaUI(); broadcastState();
-}
-async function toggleCam(){
-  await ensureMedia();
-  if(sharing){ toast("স্ক্রিন শেয়ার চলছে — আগে সেটি বন্ধ করুন।"); return; }
-  if(!camTrack){
-    try{
-      var s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:"user"}});
-      camTrack=s.getVideoTracks()[0]; camDenied=false; camOn=true;
-      setLocalVideoTrack(camTrack);
-    }catch(e){ toast("ক্যামেরার অনুমতি পাওয়া যায়নি। ব্রাউজারের সেটিংসে ক্যামেরা চালু করুন।"); return; }
-  } else {
-    camOn=!camOn;
-    if(camOn) setLocalVideoTrack(camTrack);
-    else if(fallbackVideoTrack) setLocalVideoTrack(fallbackVideoTrack);
-  }
-  syncMediaUI(); broadcastState();
+  return localStream;
 }
 function syncMediaUI(){
-  ["previewMic","btnMic"].forEach(function(id){ $(id).classList.toggle("off", !micOn); });
-  ["previewCam","btnCam"].forEach(function(id){ $(id).classList.toggle("off", !camOn); });
-  var pv=$("previewVideo");
-  if(localStream && pv.srcObject!==localStream) pv.srcObject=localStream;
-  var showFallback = !camOn;
-  $("previewFallback").classList.toggle("hidden", !showFallback);
-  $("previewName").classList.toggle("hidden", showFallback);
-  pv.style.visibility = showFallback ? "hidden" : "visible";
-  if(camDenied) $("previewFallbackText").textContent="ক্যামেরার অনুমতি পাওয়া যায়নি — এভাবেও আড্ডায় ঢুকতে পারবেন, সবাই আপনার ছদ্মনামের অক্ষর দেখতে পাবেন। চাইলে ক্যামেরা বোতাম চেপে আবার চেষ্টা করুন।";
-  if(S.tiles.me){
-    S.tiles.me.el.classList.toggle("cam-off", !camOn && !sharing);
-    S.tiles.me.el.classList.toggle("muted", !micOn);
-    S.tiles.me.el.classList.toggle("screen", sharing);
-  }
-  $("btnScreen").classList.toggle("active", sharing);
+  [["pvMic", micOn], ["btnMic", micOn], ["pvCam", camOn], ["btnCam", camOn]].forEach(([id, on]) =>
+    $(id).classList.toggle("off", !on));
+  const pv = $("previewVideo");
+  if (localStream && pv.srcObject !== localStream) pv.srcObject = localStream;
+  $("previewTag").textContent = myName() + (camOn ? "" : " (ক্যামেরা বন্ধ)");
+  const me = tiles.me;
+  if (me) me.el.querySelector(".avatar").style.display = camOn ? "none" : "grid";
 }
+function toggleMic(){ micOn = !micOn; localStream?.getAudioTracks().forEach(t => t.enabled = micOn); syncMediaUI(); broadcastState(); }
+function toggleCam(){ camOn = !camOn; localStream?.getVideoTracks().forEach(t => t.enabled = camOn); syncMediaUI(); broadcastState(); }
+$("pvMic").onclick = toggleMic; $("btnMic").onclick = toggleMic;
+$("pvCam").onclick = toggleCam; $("btnCam").onclick = toggleCam;
 
-/* ---------------- call state ---------------- */
-var S={
-  inCall:false, leaving:false, mode:null, roomLabel:"", roomCode:"", baseRoom:"",
-  myPeer:null, myId:null, regPeer:null, hostConn:null, isHost:false, hostPeerId:null,
-  roster:new Map(), guestConns:new Map(), tiles:{}, calls:new Map(), blocked:new Set(),
-  hand:false, pendingJoin:null, shard:1, startedAt:0, timerInt:null, electing:false
-};
-var MAX_PEOPLE=8;
-var audioCtx=null, speakInt=null;
+/* ---------- state ---------- */
+let mode = null;            // duo | group | code
+let roomKey = "";           // group topic / code
+let myPeer = null, myId = null;
+let regPeer = null, isHost = false, hostConn = null, hostId = null;
+let roster = new Map(), guestConns = new Map(), tiles = {}, calls = new Map(), dataConns = new Map();
+let queue = [];             // host-side duo queue
+let partnerId = null, inCall = false, leaving = false, searching = false;
+let timerInt = null, startedAt = 0;
+const MAX_PEOPLE = 8;
+const LOBBY_ID = "naimsadda-lobby-v2";
+const roomHostId = key => "naimsadda-room-" + key.replace(/[^a-z0-9-]/gi, "").toLowerCase().slice(0, 40) + "-host";
+const topicKey = () => ([...interests][0] || "adda").replace(/\s+/g, "-");
 
-function myInfo(){
-  return {peerId:S.myId, name:myName(), hue:myHue, muted:!micOn, camOff:!camOn, hand:S.hand};
-}
 function setStatus(text, kind){
-  $("statusText").textContent=text;
-  var d=$("statusDot"); d.className="status-dot"+(kind==="ok"?" ok":kind==="err"?" err":"");
+  $("statusText").textContent = text;
+  $("statusDot").className = "dot" + (kind === "ok" ? " ok" : kind === "err" ? " err" : "");
 }
 function updateCount(){
-  var n=Object.keys(S.tiles).length;
-  $("peopleCount").textContent = n ? bnNum(n)+" জন আছেন" : "";
-  var waiting = S.inCall && n<=1;
-  $("grid").dataset.count = String(Math.min(9, n + (waiting?1:0)));
-  var w=$("waitingTile");
-  if(w) w.style.display = waiting ? "grid" : "none";
+  const n = Object.keys(tiles).length;
+  $("peopleCount").textContent = n ? bn(n) + " জন আছেন" : "";
+  const w = $("waitingTile");
+  if (w) w.style.display = (inCall && n <= 1) ? "grid" : "none";
 }
+function startTimer(){
+  stopTimer(); startedAt = Date.now();
+  timerInt = setInterval(() => {
+    const s = Math.floor((Date.now() - startedAt) / 1000);
+    $("timer").textContent = "⏱️ " + bn(String(Math.floor(s / 60)).padStart(2, "0")) + ":" + bn(String(s % 60).padStart(2, "0"));
+  }, 1000);
+}
+function stopTimer(){ clearInterval(timerInt); $("timer").textContent = ""; }
+
+/* ---------- tiles & chat ---------- */
 function makeTile(id, info, isMe){
-  if(S.tiles[id]) return S.tiles[id];
-  var el=document.createElement("div");
-  el.className="tile"+(isMe?" me":"");
-  el.innerHTML=
-    '<video autoplay playsinline'+(isMe?" muted":"")+'></video>'+
-    '<div class="avatar-layer"><div class="av"></div></div>'+
-    '<span class="hand-badge">✋ হাত তুলেছেন</span>'+
-    '<span class="name-tag"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg><span class="nm"></span></span>'+
-    (isMe?"":'<span class="tile-actions"><button type="button" class="t-mute" title="শুধু আমার কাছে শব্দ বন্ধ" aria-label="শব্দ বন্ধ করুন"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg></button><button type="button" class="t-block" title="ব্লক করুন" aria-label="ব্লক করুন"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="4.9" y1="4.9" x2="19.1" y2="19.1"/></svg></button></span>');
-  var tile={id:id, el:el, video:el.querySelector("video"), name:info.name||"অজানা", hue:(info.hue!=null?info.hue:200),
-            muted:!!info.muted, camOff:!!info.camOff, hand:!!info.hand, analyser:null, localMuted:false};
-  el.querySelector(".nm").textContent = tile.name + (isMe?" (আপনি)":"");
-  var av=el.querySelector(".av");
-  av.textContent=Array.from(tile.name)[0]||"অ"; av.style.background=avatarColor(tile.hue);
-  el.classList.toggle("muted", tile.muted);
-  el.classList.toggle("cam-off", tile.camOff);
-  el.classList.toggle("hand", tile.hand);
-  if(!isMe){
-    el.querySelector(".t-mute").addEventListener("click", function(){
-      tile.localMuted=!tile.localMuted; tile.video.muted=tile.localMuted;
-      toast(tile.localMuted ? tile.name+"-এর শব্দ শুধু আপনার কাছে বন্ধ হলো।" : tile.name+"-এর শব্দ আবার শুনতে পাবেন।");
-    });
-    el.querySelector(".t-block").addEventListener("click", function(){
-      S.blocked.add(id); removePeer(id);
-      toast(tile.name+"-কে ব্লক করা হলো। এই কলে তাকে আর দেখতে পাবেন না।");
-    });
-  }
-  S.tiles[id]=tile;
-  var grid=$("grid"), w=$("waitingTile");
-  if(w) grid.insertBefore(el, w); else grid.appendChild(el);
+  if (tiles[id]) return tiles[id];
+  const el = document.createElement("div");
+  el.className = "tile" + (isMe ? " me" : "");
+  el.innerHTML = `<video autoplay playsinline ${isMe ? "muted" : ""}></video>
+    <div class="avatar" style="background:hsl(${info.hue ?? 200} 60% 32%)">${esc([...(info.name || "অ")][0])}</div>
+    <span class="tag">${esc(info.name || "অজানা")}${isMe ? " (আপনি)" : ""}</span>`;
+  $("grid").appendChild(el);
+  const tile = { id, el, video: el.querySelector("video"), name: info.name || "অজানা", hue: info.hue ?? 200 };
+  tiles[id] = tile;
+  if (isMe && localStream) { tile.video.srcObject = localStream; syncMediaUI(); }
   updateCount();
   return tile;
 }
-function applyPeerState(id, st){
-  var t=S.tiles[id]; if(!t) return;
-  if(st.muted!=null){ t.muted=st.muted; t.el.classList.toggle("muted", t.muted); }
-  if(st.camOff!=null){ t.camOff=st.camOff; t.el.classList.toggle("cam-off", t.camOff); }
-  if(st.hand!=null){
-    var was=t.hand; t.hand=st.hand; t.el.classList.toggle("hand", t.hand);
-    if(t.hand && !was) toast(t.name+" হাত তুলেছেন ✋");
-  }
+function removeTile(id){
+  tiles[id]?.el.remove(); delete tiles[id];
+  calls.get(id)?.close(); calls.delete(id);
+  roster.delete(id); updateCount();
 }
-function removePeer(id){
-  var call=S.calls.get(id);
-  if(call){ try{call.close();}catch(e){} S.calls.delete(id); }
-  var t=S.tiles[id];
-  if(t){ t.el.remove(); delete S.tiles[id]; }
-  S.roster.delete(id);
-  updateCount();
+function addChat(name, text, me, sys){
+  const el = document.createElement("div");
+  el.className = "msg" + (me ? " me" : "") + (sys ? " sys" : "");
+  el.innerHTML = sys ? esc(text) : `<b>${esc(me ? "আপনি" : name)}</b>${esc(text)}`;
+  $("chatLog").appendChild(el);
+  $("chatLog").scrollTop = $("chatLog").scrollHeight;
 }
-function attachStream(id, stream){
-  var t=S.tiles[id]; if(!t) return;
-  t.video.srcObject=stream;
-  var p=t.video.play(); if(p && p.catch) p.catch(function(){});
-  setupAnalyser(t, stream);
-}
-function setupAnalyser(tile, stream){
-  try{
-    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==="suspended") audioCtx.resume();
-    var src=audioCtx.createMediaStreamSource(stream);
-    var an=audioCtx.createAnalyser(); an.fftSize=512;
-    src.connect(an); tile.analyser=an;
-  }catch(e){}
-}
-function startSpeakingWatch(){
-  stopSpeakingWatch();
-  var buf=new Uint8Array(256);
-  speakInt=setInterval(function(){
-    Object.keys(S.tiles).forEach(function(id){
-      var t=S.tiles[id];
-      if(!t.analyser || t.muted){ t.el.classList.remove("speaking"); return; }
-      t.analyser.getByteTimeDomainData(buf);
-      var sum=0; for(var i=0;i<buf.length;i++){ var v=(buf[i]-128)/128; sum+=v*v; }
-      var rms=Math.sqrt(sum/buf.length);
-      t.el.classList.toggle("speaking", rms>0.045);
+$("chatForm").onsubmit = e => {
+  e.preventDefault();
+  const text = $("chatInput").value.trim().slice(0, 500);
+  if (!text) return;
+  $("chatInput").value = "";
+  addChat(myName(), text, true);
+  sendToAll({ type: "chat", name: myName(), text });
+};
+
+/* ---------- peer plumbing ---------- */
+function newPeer(id){
+  return new Promise(resolve => {
+    let p, done = false;
+    try { p = id ? new Peer(id, peerOpts()) : new Peer(undefined, peerOpts()); }
+    catch { return resolve(null); }
+    const to = setTimeout(() => { if (!done) { done = true; try { p.destroy(); } catch {} resolve(null); } }, 10000);
+    p.on("open", pid => { if (!done) { done = true; clearTimeout(to); p._pid = pid; resolve(p); } });
+    p.on("error", err => {
+      if (!done) { done = true; clearTimeout(to); try { p.destroy(); } catch {}
+        resolve(err && err.type === "unavailable-id" ? "taken" : null); }
     });
-  },160);
-}
-function stopSpeakingWatch(){ if(speakInt) clearInterval(speakInt); speakInt=null; }
-
-/* ---------------- chat & reactions ---------------- */
-function addChat(name, text, mine, sys){
-  var box=$("chatMsgs"), div=document.createElement("div");
-  div.className="msg"+(mine?" mine":"")+(sys?" sys":"");
-  if(sys){ div.textContent=text; }
-  else{
-    var who=document.createElement("div"); who.className="who"; who.textContent=mine?"আপনি":name;
-    var body=document.createElement("div"); body.textContent=text;
-    div.appendChild(who); div.appendChild(body);
-  }
-  box.appendChild(div); box.scrollTop=box.scrollHeight;
-}
-function floatReaction(emoji){
-  var el=document.createElement("div");
-  el.className="float-reaction"; el.textContent=emoji;
-  el.style.left=(18+Math.random()*64)+"vw"; el.style.bottom="120px";
-  document.body.appendChild(el);
-  setTimeout(function(){ el.remove(); }, 2500);
-}
-var REACTIONS=["❤️","👍","😂","👏","🎉","🔥"];
-REACTIONS.forEach(function(e){
-  var b=document.createElement("button"); b.type="button"; b.textContent=e;
-  b.setAttribute("aria-label","রিঅ্যাকশন "+e);
-  b.addEventListener("click", function(){
-    floatReaction(e); sendToRoom({type:"reaction", emoji:e});
-    $("reactionBar").classList.remove("show");
   });
-  $("reactionBar").appendChild(b);
-});
-
-/* ---------------- room protocol (PeerJS mesh) ----------------
-   Participant peer: random id, carries media calls (full mesh, max 8).
-   Registry peer: deterministic id per room, held by one participant ("host");
-   it keeps the roster and relays chat/state. If the host leaves, the
-   remaining participants re-elect a new registry holder automatically. */
-function hostIdFor(room){ return "naimadda-v1-"+room+"-host"; }
-
-function sendToRoom(msg){
-  if(S.isHost){
-    msg.peerId=S.myId; msg.name=myName();
-    S.guestConns.forEach(function(conn){ try{conn.send(msg);}catch(e){} });
-  } else if(S.hostConn && S.hostConn.open){
-    try{S.hostConn.send(msg);}catch(e){}
-  }
-}
-function broadcastState(){
-  if(!S.inCall) return;
-  sendToRoom({type:"state", muted:!micOn, camOff:!camOn, hand:S.hand});
-}
-function broadcastFromHost(msg, exceptId){
-  S.guestConns.forEach(function(conn, pid){
-    if(pid!==exceptId){ try{conn.send(msg);}catch(e){} }
-  });
-}
-
-function handlePeerJoined(info, initiateCall){
-  if(!info || !info.peerId || info.peerId===S.myId) return;
-  if(S.blocked.has(info.peerId)) return;
-  var existed=!!S.tiles[info.peerId];
-  var tile=makeTile(info.peerId, info, false);
-  applyPeerState(info.peerId, info);
-  S.roster.set(info.peerId, info);
-  if(initiateCall && !existed && !S.calls.has(info.peerId)){
-    try{
-      var call=S.myPeer.call(info.peerId, localStream, {metadata:{name:myName(), hue:myHue}});
-      if(call) setupCall(call, info.peerId);
-    }catch(e){}
-  }
-  updateCount();
 }
 function setupCall(call, peerId){
-  S.calls.set(peerId, call);
-  call.on("stream", function(stream){ attachStream(peerId, stream); });
-  call.on("close", function(){ S.calls.delete(peerId); });
-  call.on("error", function(){});
-}
-
-function becomeHost(regPeer, preserveRoster){
-  S.regPeer=regPeer; S.isHost=true; S.hostPeerId=S.myId; S.hostConn=null;
-  if(!preserveRoster){ S.roster=new Map(); }
-  S.roster.set(S.myId, myInfo());
-  regPeer.on("connection", function(conn){ handleGuestConn(conn); });
-  regPeer.on("disconnected", function(){ try{regPeer.reconnect();}catch(e){} });
-  regPeer.on("error", function(){});
-}
-function handleGuestConn(conn){
-  conn.on("data", function(msg){
-    if(!msg || !msg.type) return;
-    var pid=conn.peer;
-    if(msg.type==="hello"){
-      var info={peerId:pid, name:String(msg.name||"অজানা").slice(0,24),
-                hue:(typeof msg.hue==="number"?msg.hue:200),
-                muted:!!msg.muted, camOff:!!msg.camOff, hand:!!msg.hand};
-      var known=S.roster.has(pid);
-      if(!known && S.roster.size>=MAX_PEOPLE){
-        try{conn.send({type:"full"});}catch(e){}
-        setTimeout(function(){ try{conn.close();}catch(e){} }, 350);
-        return;
-      }
-      S.roster.set(pid, info);
-      S.guestConns.set(pid, conn);
-      var peers=[]; S.roster.forEach(function(v,k){ if(k!==pid) peers.push(v); });
-      try{conn.send({type:"roster", hostPeerId:S.myId, peers:peers});}catch(e){}
-      if(!known){
-        broadcastFromHost({type:"join", peer:info}, pid);
-        handlePeerJoined(info, false);
-        addChat(null, info.name+" আড্ডায় যোগ দিলেন", false, true);
-        toast(info.name+" আড্ডায় যোগ দিলেন 🎉");
-      }
-    }
-    else if(msg.type==="state"){
-      var r=S.roster.get(pid); if(r){ r.muted=!!msg.muted; r.camOff=!!msg.camOff; r.hand=!!msg.hand; }
-      applyPeerState(pid, msg);
-      broadcastFromHost({type:"state", peerId:pid, muted:!!msg.muted, camOff:!!msg.camOff, hand:!!msg.hand}, pid);
-    }
-    else if(msg.type==="chat"){
-      var info2=S.roster.get(pid); if(!info2) return;
-      var text=String(msg.text||"").slice(0,500); if(!text) return;
-      if(!S.blocked.has(pid)) addChat(info2.name, text, false, false);
-      broadcastFromHost({type:"chat", peerId:pid, name:info2.name, text:text}, pid);
-    }
-    else if(msg.type==="reaction"){
-      if(REACTIONS.indexOf(msg.emoji)>=0){
-        if(!S.blocked.has(pid)) floatReaction(msg.emoji);
-        broadcastFromHost({type:"reaction", peerId:pid, emoji:msg.emoji}, pid);
-      }
-    }
-    else if(msg.type==="bye"){
-      guestLeft(pid);
-    }
+  calls.set(peerId, call);
+  call.on("stream", stream => {
+    const t = tiles[peerId] || makeTile(peerId, { name: call.metadata?.name, hue: call.metadata?.hue });
+    t.video.srcObject = stream;
+    t.el.querySelector(".avatar").style.display = "none";
+    setStatus("সংযুক্ত আছেন", "ok");
   });
-  conn.on("close", function(){ guestLeft(conn.peer); });
-  conn.on("error", function(){});
+  call.on("close", () => { calls.delete(peerId); });
+  call.on("error", () => {});
 }
-function guestLeft(pid){
-  if(!S.roster.has(pid)) return;
-  var info=S.roster.get(pid);
-  S.guestConns.delete(pid);
-  removePeer(pid);
-  broadcastFromHost({type:"leave", peerId:pid}, pid);
-  if(info) addChat(null, info.name+" আড্ডা ছেড়ে গেলেন", false, true);
-}
-function handleRoomMessage(msg){
-  if(!msg || !msg.type) return;
-  if(msg.type==="roster"){
-    S.hostPeerId=msg.hostPeerId;
-    (msg.peers||[]).forEach(function(info){ handlePeerJoined(info, true); });
-    if(S.pendingJoin){ var r=S.pendingJoin; S.pendingJoin=null; r("roster"); }
-  }
-  else if(msg.type==="full"){
-    if(S.pendingJoin){ var r2=S.pendingJoin; S.pendingJoin=null; r2("full"); }
-  }
-  else if(msg.type==="join"){
-    handlePeerJoined(msg.peer, false);
-    if(msg.peer) { addChat(null, msg.peer.name+" আড্ডায় যোগ দিলেন", false, true); toast(msg.peer.name+" আড্ডায় যোগ দিলেন 🎉"); }
-  }
-  else if(msg.type==="leave"){
-    var t=S.tiles[msg.peerId];
-    if(t) addChat(null, t.name+" আড্ডা ছেড়ে গেলেন", false, true);
-    removePeer(msg.peerId);
-  }
-  else if(msg.type==="state"){ applyPeerState(msg.peerId, msg); }
-  else if(msg.type==="chat"){
-    if(!S.blocked.has(msg.peerId)) addChat(msg.name||"অজানা", String(msg.text||""), false, false);
-  }
-  else if(msg.type==="reaction"){
-    if(!S.blocked.has(msg.peerId) && REACTIONS.indexOf(msg.emoji)>=0) floatReaction(msg.emoji);
+function callPeer(peerId, info){
+  if (!myPeer || peerId === myId || calls.has(peerId)) return;
+  makeTile(peerId, info || {});
+  const call = myPeer.call(peerId, localStream, { metadata: { name: myName(), hue: myHue } });
+  if (call) setupCall(call, peerId);
+  // data channel for chat/state
+  if (!dataConns.has(peerId)) {
+    const dc = myPeer.connect(peerId, { reliable: true });
+    wireDataConn(dc);
   }
 }
-function tryClaimRegistry(room){
-  return new Promise(function(resolve){
-    var p, done=false;
-    try{ p=new Peer(hostIdFor(room), {debug:0}); }
-    catch(e){ resolve(null); return; }
-    var to=setTimeout(function(){
-      if(!done){ done=true; try{p.destroy();}catch(e){} resolve(null); }
-    }, 8000);
-    p.on("open", function(){
-      if(!done){ done=true; clearTimeout(to); resolve(p); }
-    });
-    p.on("error", function(err){
-      if(!done){
-        done=true; clearTimeout(to);
-        var taken = err && err.type==="unavailable-id";
-        try{p.destroy();}catch(e){}
-        resolve(taken ? "taken" : null);
+function wireDataConn(conn){
+  dataConns.set(conn.peer, conn);
+  conn.on("data", msg => handleDirect(conn.peer, msg));
+  conn.on("close", () => dataConns.delete(conn.peer));
+  conn.on("error", () => {});
+}
+function handleDirect(fromId, msg){
+  if (!msg) return;
+  if (msg.type === "chat") addChat(msg.name || tiles[fromId]?.name || "অজানা", String(msg.text || "").slice(0, 500));
+  else if (msg.type === "state") {
+    const t = tiles[fromId];
+    if (t) t.el.querySelector(".avatar").style.display = msg.camOff ? "grid" : "none";
+  } else if (msg.type === "bye") onPartnerLeft(fromId);
+}
+function sendToAll(msg){
+  dataConns.forEach(c => { try { c.send(msg); } catch {} });
+  if (hostConn) { try { hostConn.send(msg); } catch {} }
+  if (isHost) guestConns.forEach(c => { try { c.send({ ...msg, from: myId }); } catch {} });
+}
+function broadcastState(){ sendToAll({ type: "state", camOff: !camOn, muted: !micOn }); }
+
+/* ---------- DUO matchmaking (global lobby) ---------- */
+async function joinLobby(){
+  searching = true;
+  setStatus("সঙ্গী খোঁজা হচ্ছে…");
+  for (let attempt = 0; attempt < 8 && searching && !leaving; attempt++) {
+    const claim = await newPeer(LOBBY_ID);
+    if (!searching || leaving) { if (claim && claim !== "taken") claim.destroy(); return; }
+    if (claim && claim !== "taken") { becomeLobbyHost(claim); return; }
+    if (claim === "taken") {
+      const ok = await connectLobbyGuest();
+      if (ok) return;
+      await sleep(800); // host may have left; retry claim
+    } else await sleep(1000);
+  }
+  if (searching) setStatus("সংযোগ হচ্ছে না — ইন্টারনেট দেখে আবার চেষ্টা করুন।", "err");
+}
+function becomeLobbyHost(reg){
+  regPeer = reg; isHost = true; hostId = myId;
+  queue = [{ peerId: myId, name: myName(), hue: myHue, interests: [...interests], at: Date.now(), conn: null }];
+  reg.on("connection", conn => {
+    conn.on("data", msg => {
+      if (!msg) return;
+      if (msg.type === "queue") {
+        guestConns.set(conn.peer, conn);
+        queue = queue.filter(q => q.peerId !== conn.peer);
+        queue.push({ peerId: conn.peer, name: msg.name, hue: msg.hue, interests: msg.interests || [], at: Date.now(), conn });
+        tryMatch();
+      } else if (msg.type === "chat" || msg.type === "state") {
+        // relay to partner if paired with host, else ignore
+        if (partnerId === conn.peer) handleDirect(conn.peer, msg);
+      } else if (msg.type === "requeue") {
+        queue = queue.filter(q => q.peerId !== conn.peer);
+        queue.push({ peerId: conn.peer, name: msg.name, hue: msg.hue, interests: msg.interests || [], at: Date.now(), conn });
+        tryMatch();
       }
     });
-  });
-}
-function connectToHost(room){
-  return new Promise(function(resolve){
-    var conn;
-    try{ conn=S.myPeer.connect(hostIdFor(room), {reliable:true}); }
-    catch(e){ resolve(null); return; }
-    S.hostConn=conn; S.isHost=false;
-    var settled=false;
-    var to=setTimeout(function(){
-      if(!settled){ settled=true; S.pendingJoin=null; resolve(null); }
-    }, 9000);
-    S.pendingJoin=function(result){
-      if(!settled){ settled=true; clearTimeout(to); resolve(result); }
-    };
-    conn.on("open", function(){
-      var info=myInfo();
-      try{conn.send({type:"hello", name:info.name, hue:info.hue, muted:info.muted, camOff:info.camOff, hand:info.hand});}catch(e){}
-    });
-    conn.on("data", handleRoomMessage);
-    conn.on("close", function(){
-      if(!settled){ settled=true; clearTimeout(to); S.pendingJoin=null; resolve(null); return; }
-      onHostLost();
-    });
-    conn.on("error", function(){
-      if(!settled){ settled=true; clearTimeout(to); S.pendingJoin=null; resolve(null); }
+    conn.on("close", () => {
+      guestConns.delete(conn.peer);
+      queue = queue.filter(q => q.peerId !== conn.peer);
+      if (partnerId === conn.peer) onPartnerLeft(conn.peer);
     });
   });
+  reg.on("disconnected", () => { try { reg.reconnect(); } catch {} });
+  tryMatch();
 }
-async function onHostLost(){
-  if(S.leaving || !S.inCall || S.isHost || S.electing) return;
-  S.electing=true;
-  var oldHost=S.hostPeerId;
-  setStatus("হোস্ট চলে গেছেন — নতুন সংযোগ তৈরি হচ্ছে…");
-  if(oldHost && oldHost!==S.myId) removePeer(oldHost);
-  S.hostConn=null;
-  var room=S.baseRoom+(S.shard>1?"-"+S.shard:"");
-  var remaining=[S.myId].concat(Object.keys(S.tiles).filter(function(id){ return id!=="me"; })).sort();
-  var idx=remaining.indexOf(S.myId);
-  await sleep(450+idx*950);
-  for(var attempt=0; attempt<4 && !S.leaving && S.inCall; attempt++){
-    var claim=await tryClaimRegistry(room);
-    if(claim && claim!=="taken"){
-      var keep=new Map();
-      Object.keys(S.tiles).forEach(function(id){
-        if(id==="me") return;
-        var t=S.tiles[id];
-        keep.set(id,{peerId:id,name:t.name,hue:t.hue,muted:t.muted,camOff:t.camOff,hand:t.hand});
-      });
-      S.roster=keep;
-      becomeHost(claim, true);
-      setStatus("সংযুক্ত আছেন","ok");
-      toast("আড্ডা চলছেই — সংযোগ আবার তৈরি হয়েছে।");
-      S.electing=false; return;
-    }
-    if(claim==="taken"){
-      var res=await connectToHost(room);
-      if(res==="roster"){
-        setStatus("সংযুক্ত আছেন","ok");
-        toast("আড্ডা চলছেই — সংযোগ আবার তৈরি হয়েছে।");
-        S.electing=false; return;
-      }
-    }
-    await sleep(900);
-  }
-  S.electing=false;
-  if(S.inCall && !S.leaving) setStatus("সংযোগে সমস্যা হচ্ছে — আবার চেষ্টা করতে কল ছেড়ে ঢুকুন।","err");
+function compatible(a, b){
+  if (!a.interests.length || !b.interests.length) return true;
+  if (a.interests.some(i => b.interests.includes(i))) return true;
+  return Date.now() - Math.min(a.at, b.at) > 8000; // ৮ সেকেন্ড পর যেকোনো দুজন
 }
-
-function loadPeerLib(){
-  return new Promise(function(resolve){
-    if(window.Peer) return resolve(true);
-    var s=document.createElement("script");
-    s.src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
-    s.onload=function(){ resolve(!!window.Peer); };
-    s.onerror=function(){ resolve(false); };
-    document.head.appendChild(s);
-  });
-}
-
-async function enterRoom(){
-  setStatus("সংযোগ হচ্ছে…");
-  var okLib=await loadPeerLib();
-  if(!okLib){ setStatus("সংযোগের লাইব্রেরি লোড হয়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন।","err"); return false; }
-  S.myPeer=new Peer(undefined,{debug:0});
-  var opened=await new Promise(function(resolve){
-    var done=false;
-    var to=setTimeout(function(){ if(!done){done=true;resolve(false);} },12000);
-    S.myPeer.on("open", function(id){ S.myId=id; if(!done){done=true;clearTimeout(to);resolve(true);} });
-    S.myPeer.on("error", function(err){
-      if(!done){ done=true; clearTimeout(to); resolve(false); }
-      else if(err && err.type==="peer-unavailable" && S.pendingJoin){
-        var r=S.pendingJoin; S.pendingJoin=null; r(null);
-      }
-    });
-  });
-  if(!opened){ setStatus("সার্ভারের সাথে সংযোগ হয়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন।","err"); return false; }
-  S.myPeer.on("call", function(call){
-    var md=call.metadata||{};
-    handlePeerJoined({peerId:call.peer, name:md.name||"অজানা", hue:md.hue, muted:false, camOff:false}, false);
-    try{ call.answer(localStream); }catch(e){}
-    setupCall(call, call.peer);
-  });
-  S.myPeer.on("disconnected", function(){ try{S.myPeer.reconnect();}catch(e){} });
-
-  for(var attempt=0; attempt<6 && !S.leaving; attempt++){
-    var room=S.baseRoom+(S.shard>1?"-"+S.shard:"");
-    var claim=await tryClaimRegistry(room);
-    if(S.leaving) return false;
-    if(claim && claim!=="taken"){
-      becomeHost(claim, false);
-      setStatus("সংযুক্ত আছেন","ok");
-      return true;
-    }
-    if(claim==="taken"){
-      var res=await connectToHost(room);
-      if(S.leaving) return false;
-      if(res==="roster"){ setStatus("সংযুক্ত আছেন","ok"); return true; }
-      if(res==="full"){
-        if(S.mode==="anon" && S.shard<4){ S.shard++; continue; }
-        setStatus("এই রুমে ইতিমধ্যে ৮ জন আছেন — রুম পূর্ণ।","err");
-        toast("রুম পূর্ণ (৮ জন)। একটু পরে আবার চেষ্টা করুন।");
-        return false;
-      }
-      await sleep(700); /* host may have just left; retry claim */
-      continue;
-    }
-    await sleep(900);
-  }
-  setStatus("সংযোগ তৈরি করা যায়নি — আবার চেষ্টা করুন।","err");
-  return false;
-}
-
-/* ---------------- call screen flow ---------------- */
-function buildWaitingTile(){
-  var old=$("waitingTile"); if(old) old.remove();
-  var el=document.createElement("div");
-  el.className="tile waiting"; el.id="waitingTile";
-  var isAnon=S.mode==="anon";
-  el.innerHTML=
-    '<div><div class="radar"><div class="core"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div></div>'+
-    "<h3>"+(isAnon?"সঙ্গী খোঁজা হচ্ছে…":"বন্ধুদের অপেক্ষায়…")+"</h3>"+
-    "<p>"+(isAnon
-      ? "একই আগ্রহের কেউ এলেই তিনি এখানে যোগ দেবেন। ততক্ষণ অপেক্ষা করুন — সর্বোচ্চ ৮ জন একসাথে আড্ডা দিতে পারবেন।"
-      : "কোডটি বন্ধুদের পাঠিয়ে দিন। তারা কোড দিয়ে ঢুকলেই এখানে দেখা যাবে। কোড ঠিক লিখেছেন কি না মিলিয়ে নিন।")+"</p>"+
-    (S.roomCode?'<button class="copy-btn" id="waitingCopy" type="button">কোড কপি করুন: '+esc(S.roomCode)+"</button>":"")+
-    "</div>";
-  $("grid").appendChild(el);
-  var wc=$("waitingCopy");
-  if(wc) wc.addEventListener("click", function(){
-    copyText(S.roomCode, "কোড কপি হয়েছে — বন্ধুদের পাঠিয়ে দিন।");
-  });
-}
-function startTimer(){
-  stopTimer(); S.startedAt=Date.now();
-  function tick(){
-    var s=Math.floor((Date.now()-S.startedAt)/1000);
-    var m=Math.floor(s/60), ss=s%60;
-    $("callTimer").textContent=bnNum(String(m).padStart(2,"0"))+":"+bnNum(String(ss).padStart(2,"0"));
-  }
-  tick(); S.timerInt=setInterval(tick,1000);
-}
-function stopTimer(){ if(S.timerInt) clearInterval(S.timerInt); S.timerInt=null; }
-
-async function startCall(mode, baseRoom, label, code){
-  await ensureMedia();
-  S.mode=mode; S.baseRoom=baseRoom; S.roomLabel=label; S.roomCode=code||"";
-  S.shard=1; S.leaving=false; S.inCall=true; S.hand=false; S.blocked=new Set();
-  $("roomTitle").textContent=label;
-  $("btnSkip").classList.toggle("hidden", mode!=="anon");
-  var chip=$("roomCodeChip");
-  if(code){ chip.classList.remove("hidden"); $("roomCodeText").textContent=code; }
-  else chip.classList.add("hidden");
-  $("btnHand").classList.remove("active");
-  $("chatMsgs").innerHTML="";
-  $("grid").innerHTML=""; S.tiles={}; S.calls=new Map(); S.roster=new Map(); S.guestConns=new Map();
-  var me=makeTile("me", {name:myName(), hue:myHue, muted:!micOn, camOff:!camOn}, true);
-  me.video.srcObject=localStream;
-  setupAnalyser(me, localStream);
-  buildWaitingTile(); updateCount(); syncMediaUI();
-  $("home").classList.add("hidden");
-  document.querySelector(".wrap").classList.add("hidden");
-  $("call").classList.add("show");
-  if(window.innerWidth>920) $("chat").classList.add("show"); else $("chat").classList.remove("show");
-  addChat(null, mode==="anon" ? "অ্যানোনিমাস আড্ডায় স্বাগতম! ভদ্রভাবে কথা বলুন।" : "রুমে স্বাগতম! কোডটি বন্ধুদের পাঠিয়ে দিন।", false, true);
-  startTimer(); startSpeakingWatch();
-  var ok=await enterRoom();
-  if(!ok && S.inCall && !S.leaving){
-    /* stay on screen with the error status so the user can leave/retry */
-  }
-  updateCount();
-}
-function teardownRoom(){
-  S.leaving=true;
-  try{ if(!S.isHost && S.hostConn && S.hostConn.open) S.hostConn.send({type:"bye"}); }catch(e){}
-  S.calls.forEach(function(call){ try{call.close();}catch(e){} });
-  S.calls.clear();
-  if(S.hostConn){ try{S.hostConn.close();}catch(e){} S.hostConn=null; }
-  S.guestConns.forEach(function(conn){ try{conn.close();}catch(e){} });
-  S.guestConns.clear();
-  if(S.regPeer){ try{S.regPeer.destroy();}catch(e){} S.regPeer=null; }
-  if(S.myPeer){ try{S.myPeer.destroy();}catch(e){} S.myPeer=null; }
-  S.isHost=false; S.hostPeerId=null; S.electing=false; S.pendingJoin=null;
-}
-function leaveCall(toHome){
-  teardownRoom();
-  S.inCall=false; stopTimer(); stopSpeakingWatch();
-  $("call").classList.remove("show");
-  $("reactionBar").classList.remove("show");
-  if(toHome){
-    if(localStream) localStream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} });
-    localStream=null; camTrack=null; micTrack=null; mediaReady=false; sharing=false; screenTrack=null;
-    micOn=true; camOn=true;
-    document.querySelector(".wrap").classList.remove("hidden");
-    $("home").classList.remove("hidden");
-    window.scrollTo(0,0);
-  }
-}
-
-/* ---------------- preview flow ---------------- */
-var pendingStart=null;
-async function openPreview(mode, baseRoom, label, code, sub){
-  pendingStart={mode:mode, baseRoom:baseRoom, label:label, code:code};
-  $("previewSub").textContent=sub;
-  refreshNickUI();
-  $("previewOverlay").classList.add("show");
-  await ensureMedia();
-  syncMediaUI();
-}
-$("previewBack").addEventListener("click", function(){
-  $("previewOverlay").classList.remove("show");
-});
-$("previewJoin").addEventListener("click", function(){
-  $("previewOverlay").classList.remove("show");
-  if(pendingStart) startCall(pendingStart.mode, pendingStart.baseRoom, pendingStart.label, pendingStart.code);
-});
-$("previewMic").addEventListener("click", toggleMic);
-$("previewCam").addEventListener("click", toggleCam);
-
-/* home actions */
-$("findAnon").addEventListener("click", function(){
-  openPreview("anon", "pub-"+selectedInterest.id,
-    selectedInterest.label+" — অ্যানোনিমাস আড্ডা", "",
-    "“"+selectedInterest.label+"” আগ্রহের মানুষদের সাথে আপনাকে এক রুমে বসানো হবে।");
-});
-var CODE_CHARS="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-function genCode(){
-  var c=""; for(var i=0;i<6;i++) c+=CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)];
-  return c;
-}
-var createdCode="";
-$("createRoom").addEventListener("click", function(){
-  if(!createdCode){
-    createdCode=genCode();
-    $("myCodeText").textContent=createdCode;
-    $("myCodeBox").classList.add("show");
-    $("createRoom").innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:23px;height:23px;stroke:#fff"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> এই কোডের রুমে ঢুকুন';
-    toast("রুমের কোড তৈরি হয়েছে: "+createdCode+" — বন্ধুদের পাঠিয়ে তারপর ঢুকুন।");
+function tryMatch(){
+  if (!isHost) return;
+  for (let i = 0; i < queue.length; i++) for (let j = i + 1; j < queue.length; j++) {
+    const a = queue[i], b = queue[j];
+    if (!compatible(a, b)) continue;
+    queue = queue.filter(q => q !== a && q !== b);
+    deliverMatch(a, b, true);
+    deliverMatch(b, a, false);
     return;
   }
-  openPreview("friends", "room-"+createdCode.toLowerCase(),
-    "বন্ধুদের রুম", createdCode,
-    "আপনার রুমের কোড "+createdCode+" — এই কোড জানা বন্ধুরাই ঢুকতে পারবেন।");
-});
-$("copyMyCode").addEventListener("click", function(){
-  if(createdCode) copyText(createdCode, "কোড কপি হয়েছে — বন্ধুদের পাঠিয়ে দিন।");
-});
-function joinByCode(){
-  var code=$("joinCodeInput").value.toUpperCase().replace(/[^A-Z0-9]/g,"");
-  if(code.length<4){ toast("সঠিক কোডটি লিখুন — বন্ধুর পাঠানো ৬ অক্ষরের কোড।"); $("joinCodeInput").focus(); return; }
-  openPreview("friends", "room-"+code.toLowerCase(),
-    "বন্ধুদের রুম", code,
-    "কোড "+code+"-এর রুমে ঢুকছেন। বন্ধুরা সেখানে থাকলে সরাসরি দেখা হবে।");
+  // re-check after wait window for interest fallback
+  if (queue.length >= 2) setTimeout(tryMatch, 2000);
 }
-$("joinRoomBtn").addEventListener("click", joinByCode);
-$("joinCodeInput").addEventListener("keydown", function(e){ if(e.key==="Enter") joinByCode(); });
-$("roomCodeChip").addEventListener("click", function(){
-  if(S.roomCode) copyText(S.roomCode, "কোড কপি হয়েছে — বন্ধুদের পাঠিয়ে দিন।");
-});
-
-/* call controls */
-$("btnMic").addEventListener("click", toggleMic);
-$("btnCam").addEventListener("click", toggleCam);
-$("btnLeave").addEventListener("click", function(){
-  leaveCall(true); toast("আড্ডা ছেড়ে বেরিয়ে এলেন। আবার আসবেন!");
-});
-$("btnSkip").addEventListener("click", async function(){
-  var label=S.roomLabel, base=S.baseRoom;
-  teardownRoom();
-  S.tiles={}; S.calls=new Map(); S.roster=new Map();
-  $("grid").innerHTML=""; $("chatMsgs").innerHTML="";
-  var me=makeTile("me", {name:myName(), hue:myHue, muted:!micOn, camOff:!camOn}, true);
-  me.video.srcObject=localStream; setupAnalyser(me, localStream);
-  buildWaitingTile(); updateCount(); syncMediaUI();
-  S.leaving=false; S.inCall=true; S.hand=false; $("btnHand").classList.remove("active");
-  S.shard=1+Math.floor(Math.random()*3); /* land in a different shard */
-  addChat(null, "নতুন আড্ডা খোঁজা হচ্ছে…", false, true);
-  startTimer();
-  await enterRoom();
+function deliverMatch(me, partner, initiator){
+  const info = { peerId: partner.peerId, name: partner.name, hue: partner.hue };
+  if (me.peerId === myId) onMatched(info, initiator);
+  else { try { me.conn.send({ type: "match", partner: info, initiator }); } catch {} }
+}
+function connectLobbyGuest(){
+  return new Promise(resolve => {
+    const conn = myPeer.connect(LOBBY_ID, { reliable: true });
+    hostConn = conn; isHost = false;
+    let settled = false;
+    const to = setTimeout(() => { if (!settled) { settled = true; resolve(false); } }, 9000);
+    conn.on("open", () => {
+      try { conn.send({ type: "queue", name: myName(), hue: myHue, interests: [...interests] }); } catch {}
+      if (!settled) { settled = true; clearTimeout(to); resolve(true); }
+    });
+    conn.on("data", msg => {
+      if (!msg) return;
+      if (msg.type === "match") onMatched(msg.partner, msg.initiator);
+      else if (msg.type === "chat" || msg.type === "state") handleDirect(partnerId || conn.peer, msg);
+    });
+    conn.on("close", () => {
+      if (!settled) { settled = true; clearTimeout(to); resolve(false); return; }
+      // lobby host left: if still searching, rejoin (someone becomes new host)
+      if (searching && !partnerId && !leaving) { hostConn = null; setTimeout(joinLobby, 600); }
+    });
+    conn.on("error", () => { if (!settled) { settled = true; clearTimeout(to); resolve(false); } });
+  });
+}
+function onMatched(partner, initiator){
+  searching = false; partnerId = partner.peerId;
+  setStatus(partner.name + " এর সাথে ম্যাচ হয়েছে 🎉", "ok");
+  addChat(null, partner.name + " আড্ডায় যোগ দিলেন", false, true);
+  toast(partner.name + " এর সাথে ম্যাচ হয়েছে 🎉");
+  makeTile(partner.peerId, partner);
+  if (initiator) callPeer(partner.peerId, partner);
+  else if (!dataConns.has(partner.peerId)) wireDataConn(myPeer.connect(partner.peerId, { reliable: true }));
+  $("btnNext").classList.remove("hidden");
   updateCount();
-});
-$("btnHand").addEventListener("click", function(){
-  S.hand=!S.hand;
-  $("btnHand").classList.toggle("active", S.hand);
-  if(S.tiles.me) S.tiles.me.el.classList.toggle("hand", S.hand);
-  broadcastState();
-  toast(S.hand?"হাত তুলেছেন ✋":"হাত নামিয়েছেন।");
-});
-$("btnReact").addEventListener("click", function(e){
-  e.stopPropagation();
-  $("reactionBar").classList.toggle("show");
-});
-document.addEventListener("click", function(e){
-  if(!$("reactionBar").contains(e.target)) $("reactionBar").classList.remove("show");
-});
-$("btnChat").addEventListener("click", function(){
-  $("chat").classList.toggle("show");
-  if($("chat").classList.contains("show")) $("chatText").focus();
-});
-$("chatClose").addEventListener("click", function(){ $("chat").classList.remove("show"); });
-$("chatForm").addEventListener("submit", function(e){
-  e.preventDefault();
-  var text=$("chatText").value.trim(); if(!text) return;
-  $("chatText").value="";
-  addChat(myName(), text, true, false);
-  sendToRoom({type:"chat", text:text});
-});
-if(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia){
-  $("btnScreen").classList.remove("hidden");
 }
-$("btnScreen").addEventListener("click", async function(){
-  if(sharing){ stopScreenShare(); return; }
-  try{
-    var s=await navigator.mediaDevices.getDisplayMedia({video:true});
-    screenTrack=s.getVideoTracks()[0];
-    sharing=true;
-    setLocalVideoTrack(screenTrack);
-    screenTrack.onended=function(){ stopScreenShare(); };
-    syncMediaUI();
-    toast("স্ক্রিন শেয়ার হচ্ছে। বন্ধ করতে আবার স্ক্রিন বোতাম চাপুন।");
-  }catch(e){ /* user cancelled */ }
+function onPartnerLeft(id){
+  if (partnerId !== id) { removeTile(id); return; }
+  partnerId = null;
+  removeTile(id);
+  addChat(null, "সঙ্গী আড্ডা ছেড়ে গেছেন। নতুন সঙ্গী খোঁজা হচ্ছে…", false, true);
+  if (mode === "duo" && inCall && !leaving) requeue();
+}
+function requeue(){
+  searching = true;
+  setStatus("নতুন সঙ্গী খোঁজা হচ্ছে…");
+  buildWaiting();
+  if (isHost) {
+    queue = queue.filter(q => q.peerId !== myId);
+    queue.push({ peerId: myId, name: myName(), hue: myHue, interests: [...interests], at: Date.now(), conn: null });
+    tryMatch();
+  } else if (hostConn) {
+    try { hostConn.send({ type: "requeue", name: myName(), hue: myHue, interests: [...interests] }); } catch { joinLobby(); }
+  } else joinLobby();
+}
+$("btnNext").onclick = () => {
+  if (partnerId) { sendToAll({ type: "bye" }); const old = partnerId; partnerId = null; removeTile(old); }
+  addChat(null, "পরের জনের জন্য খোঁজা হচ্ছে…", false, true);
+  requeue();
+};
+
+/* ---------- GROUP / CODE rooms (mesh, max 8) ---------- */
+async function joinRoom(key){
+  setStatus("রুমে সংযোগ হচ্ছে…");
+  for (let attempt = 0; attempt < 8 && !leaving; attempt++) {
+    const claim = await newPeer(roomHostId(key));
+    if (leaving) { if (claim && claim !== "taken") claim.destroy(); return; }
+    if (claim && claim !== "taken") { becomeRoomHost(claim); return; }
+    if (claim === "taken") {
+      const res = await connectRoomGuest(key);
+      if (res === "ok") return;
+      if (res === "full") { setStatus("রুম পূর্ণ — ইতিমধ্যে ৮ জন আছেন।", "err"); toast("রুম পূর্ণ (৮ জন)"); return; }
+      await sleep(800);
+    } else await sleep(1000);
+  }
+  setStatus("সংযোগ তৈরি করা যায়নি — আবার চেষ্টা করুন।", "err");
+}
+function becomeRoomHost(reg){
+  regPeer = reg; isHost = true; hostId = myId;
+  roster = new Map([[myId, { peerId: myId, name: myName(), hue: myHue }]]);
+  reg.on("connection", conn => {
+    conn.on("data", msg => {
+      if (!msg) return;
+      if (msg.type === "hello") {
+        if (roster.size >= MAX_PEOPLE) { try { conn.send({ type: "full" }); } catch {} return; }
+        const info = { peerId: conn.peer, name: String(msg.name || "অজানা").slice(0, 24), hue: msg.hue };
+        guestConns.set(conn.peer, conn);
+        const peers = [...roster.values()].filter(p => p.peerId !== conn.peer);
+        roster.set(conn.peer, info);
+        try { conn.send({ type: "roster", hostPeerId: myId, peers }); } catch {}
+        guestConns.forEach((c, pid) => { if (pid !== conn.peer) { try { c.send({ type: "join", peer: info }); } catch {} } });
+        makeTile(info.peerId, info);
+        addChat(null, info.name + " আড্ডায় যোগ দিলেন", false, true);
+        updateCount();
+      } else if (msg.type === "chat" || msg.type === "state") {
+        handleDirect(conn.peer, msg);
+        guestConns.forEach((c, pid) => { if (pid !== conn.peer) { try { c.send({ ...msg, from: conn.peer }); } catch {} } });
+      }
+    });
+    conn.on("close", () => {
+      guestConns.delete(conn.peer);
+      const info = roster.get(conn.peer);
+      roster.delete(conn.peer); removeTile(conn.peer);
+      guestConns.forEach(c => { try { c.send({ type: "leave", peerId: conn.peer }); } catch {} });
+      if (info) addChat(null, info.name + " আড্ডা ছেড়ে গেছেন", false, true);
+    });
+  });
+  reg.on("disconnected", () => { try { reg.reconnect(); } catch {} });
+  setStatus("সংযুক্ত আছেন — বন্ধুদের অপেক্ষায়", "ok");
+}
+function connectRoomGuest(key){
+  return new Promise(resolve => {
+    const conn = myPeer.connect(roomHostId(key), { reliable: true });
+    hostConn = conn; isHost = false;
+    let settled = false;
+    const to = setTimeout(() => { if (!settled) { settled = true; resolve(null); } }, 9000);
+    conn.on("open", () => { try { conn.send({ type: "hello", name: myName(), hue: myHue }); } catch {} });
+    conn.on("data", msg => {
+      if (!msg) return;
+      if (msg.type === "roster") {
+        hostId = msg.hostPeerId;
+        (msg.peers || []).forEach(info => { roster.set(info.peerId, info); callPeer(info.peerId, info); });
+        setStatus("সংযুক্ত আছেন", "ok");
+        if (!settled) { settled = true; clearTimeout(to); resolve("ok"); }
+      } else if (msg.type === "full") {
+        if (!settled) { settled = true; clearTimeout(to); resolve("full"); }
+      } else if (msg.type === "join") {
+        roster.set(msg.peer.peerId, msg.peer);
+        makeTile(msg.peer.peerId, msg.peer);
+        addChat(null, msg.peer.name + " আড্ডায় যোগ দিলেন", false, true);
+        updateCount();
+      } else if (msg.type === "leave") {
+        removeTile(msg.peerId);
+      } else if (msg.type === "chat" || msg.type === "state") {
+        handleDirect(msg.from || conn.peer, msg);
+      }
+    });
+    conn.on("close", () => {
+      if (!settled) { settled = true; clearTimeout(to); resolve(null); return; }
+      if (inCall && !leaving) { setStatus("হোস্ট চলে গেছেন — আবার সংযোগ হচ্ছে…"); hostConn = null; setTimeout(() => joinRoom(key), 700); }
+    });
+    conn.on("error", () => { if (!settled) { settled = true; clearTimeout(to); resolve(null); } });
+  });
+}
+
+/* ---------- flow ---------- */
+let pendingMode = null;
+document.querySelectorAll(".mode").forEach(b => b.onclick = async () => {
+  pendingMode = b.dataset.mode;
+  if (pendingMode === "code") { $("codeRow").classList.remove("hidden"); $("codeInput").focus(); return; }
+  openPreview();
 });
-function stopScreenShare(){
-  if(screenTrack){ try{screenTrack.stop();}catch(e){} screenTrack=null; }
-  sharing=false;
-  if(camOn && camTrack) setLocalVideoTrack(camTrack);
-  else if(fallbackVideoTrack) setLocalVideoTrack(fallbackVideoTrack);
+$("codeGoBtn").onclick = () => openPreview();
+async function openPreview(){
+  localStorage.setItem("adda-name", myName());
+  await ensureMedia();
+  $("previewTitle").textContent =
+    pendingMode === "duo" ? "১-১ আড্ডা খুঁজুন" :
+    pendingMode === "group" ? "গ্রুপ আড্ডা — " + ([...interests][0] || "সাধারণ আড্ডা") : "কোড রুমে ঢুকুন";
   syncMediaUI();
+  show("preview");
 }
-window.addEventListener("beforeunload", function(){ if(S.inCall) teardownRoom(); });
-})();
+$("joinBtn").onclick = startCall;
+function buildWaiting(){
+  $("waitingTile")?.remove();
+  const el = document.createElement("div");
+  el.className = "waiting"; el.id = "waitingTile";
+  el.innerHTML = `<div><div class="radar">🔍</div>
+    <h3>${mode === "duo" ? "সঙ্গী খোঁজা হচ্ছে…" : "বন্ধুদের অপেক্ষায়…"}</h3>
+    <p style="color:var(--muted);margin-top:.4rem">${mode === "duo"
+      ? "আরেকজন খুঁজলেই অটোমেটিক ম্যাচ হয়ে যাবে। একই বিষয়ের মানুষ আগে পাবেন।"
+      : "কোড/বিষয় মিলিয়ে বন্ধুরা ঢুকলেই এখানে দেখা যাবে। সর্বোচ্চ ৮ জন।"}</p></div>`;
+  $("grid").appendChild(el);
+  updateCount();
+}
+async function startCall(){
+  mode = pendingMode; leaving = false; inCall = true; searching = false; partnerId = null;
+  show("call");
+  $("grid").innerHTML = ""; tiles = {}; $("chatLog").innerHTML = "";
+  $("btnNext").classList.toggle("hidden", mode !== "duo");
+  makeTile("me", { name: myName(), hue: myHue }, true);
+  buildWaiting(); startTimer();
+  addChat(null, "আড্ডায় স্বাগতম! ভদ্রভাবে কথা বলুন।", false, true);
+  setStatus("সার্ভারের সাথে সংযোগ হচ্ছে…");
+  if (!window.Peer) { setStatus("সংযোগের লাইব্রেরি লোড হয়নি — ইন্টারনেট দেখুন।", "err"); return; }
+  myPeer = await newPeer(null);
+  if (!myPeer || myPeer === "taken") { setStatus("সার্ভারের সাথে সংযোগ হয়নি — আবার চেষ্টা করুন।", "err"); return; }
+  myId = myPeer._pid;
+  myPeer.on("call", call => {
+    const md = call.metadata || {};
+    makeTile(call.peer, { name: md.name, hue: md.hue });
+    try { call.answer(localStream); } catch {}
+    setupCall(call, call.peer);
+    if (mode === "duo" && !partnerId) {
+      partnerId = call.peer; searching = false;
+      setStatus((md.name || "সঙ্গী") + " এর সাথে ম্যাচ হয়েছে 🎉", "ok");
+    }
+  });
+  myPeer.on("connection", conn => wireDataConn(conn));
+  myPeer.on("disconnected", () => { try { myPeer.reconnect(); } catch {} });
+  myPeer.on("error", () => {});
+  if (mode === "duo") joinLobby();
+  else joinRoom(mode === "group" ? "topic-" + topicKey() : "code-" + ($("codeInput").value.trim() || Math.random().toString(36).slice(2, 8)).toLowerCase());
+}
+function leaveCall(){
+  if (!inCall && !myPeer) return;
+  leaving = true; inCall = false; searching = false; partnerId = null;
+  stopTimer();
+  try { sendToAll({ type: "bye" }); } catch {}
+  dataConns.forEach(c => { try { c.close(); } catch {} }); dataConns.clear();
+  calls.forEach(c => { try { c.close(); } catch {} }); calls.clear();
+  guestConns.forEach(c => { try { c.close(); } catch {} }); guestConns.clear();
+  try { hostConn?.close(); } catch {} hostConn = null;
+  try { regPeer?.destroy(); } catch {} regPeer = null;
+  try { myPeer?.destroy(); } catch {} myPeer = null; myId = null;
+  isHost = false; queue = []; roster.clear(); tiles = {};
+  $("grid").innerHTML = "";
+}
+$("btnLeave").onclick = () => { leaveCall(); screenStack = ["home"]; show("home", false); toast("আড্ডা ছেড়ে এসেছেন।"); };
+addEventListener("beforeunload", () => { try { regPeer?.destroy(); myPeer?.destroy(); } catch {} });
 </script>
 </body>
 </html>
