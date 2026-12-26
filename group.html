@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>গ্রুপ আড্ডা — Naim's আড্ডা</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230d9488'/><text x='50' y='68' font-size='52' text-anchor='middle'>💬</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Baloo+Da+2:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-mode="group">
+<nav class="perm-nav" aria-label="স্থায়ী নেভিগেশন">
+  <a href="index.html">🏠 হোম</a>
+  <button type="button" id="backBtn">⬅️ পেছনে</button>
+</nav>
+<main class="wrap">
+  <section id="screen-preview">
+    <div class="hero"><h1>🎉 গ্রুপ <span class="grad">আড্ডা</span></h1><p>পছন্দের বিষয়ে সর্বোচ্চ ৮ জন একসাথে গ্রুপ ভিডিও কলে আড্ডা দেবেন। বিষয় বাছতে হোম পেজে যান।</p></div>
+    <div class="card preview">
+      <div class="video-box">
+        <video id="previewVideo" autoplay playsinline muted></video>
+        <span class="tag" id="previewTag">আপনি</span>
+      </div>
+      <div>
+        <label class="lbl" for="nameInput" style="margin-top:0">আপনার ছদ্মনাম</label>
+        <input type="text" id="nameInput" maxlength="24" placeholder="যেমন: আড্ডাবাজ নাইম">
+        
+        <label class="lbl">কীভাবে কথা বলবেন?</label>
+        <div class="toggle-row">
+          <button type="button" data-media="video" class="active">🎥 ভিডিও কল</button>
+          <button type="button" data-media="audio">🎙️ শুধু অডিও</button>
+        </div>
+        <div class="row">
+          <button class="icon-btn" id="pvMic" type="button" title="মাইক চালু/বন্ধ">🎙️</button>
+          <button class="icon-btn" id="pvCam" type="button" title="ক্যামেরা চালু/বন্ধ">📷</button>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary" type="button" id="joinBtn">🎥 আড্ডায় ঢুকুন</button>
+          <a class="btn btn-ghost" href="index.html" style="text-decoration:none">হোমে ফিরুন</a>
+        </div>
+        <p style="color:var(--muted);margin-top:1rem;line-height:1.7">ক্যামেরা না দিলেও ঢুকতে পারবেন — তখন সবাই আপনার ছদ্মনামের অক্ষর দেখবে, কথা আর চ্যাট চলবে।</p>
+      </div>
+    </div>
+  </section>
+  <section id="screen-call" class="hidden">
+    <div class="call-head">
+      <span class="status"><span class="dot" id="statusDot"></span><span id="statusText">সংযোগ হচ্ছে…</span></span>
+      <span id="peopleCount" style="color:var(--muted);font-weight:600"></span>
+      <span id="timer" style="color:var(--muted);font-weight:600"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="controls">
+      <button class="icon-btn" id="btnMic" type="button" title="মাইক চালু/বন্ধ">🎙️</button>
+      <button class="icon-btn" id="btnCam" type="button" title="ক্যামেরা চালু/বন্ধ">📷</button>
+      
+      <button class="btn btn-danger" id="btnLeave" type="button">📞 আড্ডা ছাড়ুন</button>
+      <a class="btn btn-ghost" href="index.html" style="text-decoration:none">🏠 হোম</a>
+    </div>
+    <div class="chat">
+      <div class="chat-log" id="chatLog"></div>
+      <form class="chat-row" id="chatForm">
+        <input type="text" id="chatInput" maxlength="500" placeholder="বার্তা লিখুন…" autocomplete="off">
+        <button class="btn btn-primary" type="submit">পাঠান</button>
+      </form>
+    </div>
+  </section>
+</main>
+<div class="toast hidden" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
