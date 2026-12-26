@@ -69,17 +69,20 @@
     <div id="waitingBox" class="waiting">
       <div><div class="radar">🔍</div>
       <h3>সঙ্গী খোঁজা হচ্ছে…</h3>
-      <p style="color:var(--muted);margin-top:.45rem;line-height:1.7">আরেকজন খুঁজলেই অটোমেটিক ম্যাচ হয়ে কল শুরু হবে। একই বিষয়ের মানুষ আগে পাবেন।</p></div>
+      <p style="color:var(--muted);margin-top:.45rem;line-height:1.7">আরেকজন খুঁজলেই অটোমেটিক ম্যাচ হয়ে চ্যাট শুরু হবে। একই বিষয়ের মানুষ আগে পাবেন।</p></div>
     </div>
-    <div id="jitsiBox" class="hidden" style="height:min(72vh,640px);border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 46px rgba(0,0,0,.55)"></div>
+    
     <div class="controls">
       
       <button class="btn btn-danger" id="btnLeave" type="button">📞 আড্ডা ছাড়ুন</button>
       <a class="btn btn-ghost" href="index.html" style="text-decoration:none">🏠 হোম</a>
     </div>
-    <div class="chat">
+    <div class="chat hidden" id="chatBox">
       <div class="chat-log" id="chatLog"></div>
+      <div id="typingText" style="color:var(--muted);font-size:.88rem;min-height:1.2em;margin-bottom:.35rem"></div>
       <form class="chat-row" id="chatForm">
+        <button class="btn btn-ghost" type="button" id="imgBtn" title="ছবি পাঠান">🖼️</button>
+        <input type="file" id="imgInput" accept="image/*" class="hidden">
         <input type="text" id="chatInput" maxlength="500" placeholder="বার্তা লিখুন…" autocomplete="off">
         <button class="btn btn-primary" type="submit">পাঠান</button>
       </form>

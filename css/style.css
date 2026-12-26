@@ -95,7 +95,7 @@ input[type=text]:focus{outline:none;border-color:var(--teal)}
   display:grid;place-items:center;font-size:2.1rem;animation:pulse 1.4s infinite;box-shadow:0 0 34px rgba(45,212,191,.35)}
 .controls{display:flex;justify-content:center;gap:.7rem;flex-wrap:wrap;margin-top:1.25rem;align-items:center}
 .chat{margin-top:1.25rem;background:rgba(4,12,24,.82);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:1rem}
-.chat-log{height:200px;overflow:auto;display:flex;flex-direction:column;gap:.45rem;margin-bottom:.8rem;padding-right:.3rem}
+.chat-log{height:min(55vh,520px);overflow:auto;display:flex;flex-direction:column;gap:.45rem;margin-bottom:.8rem;padding-right:.3rem}
 .msg{max-width:82%;padding:.52rem .95rem;border-radius:17px;background:var(--card2);line-height:1.55;animation:rise .3s ease both}
 .msg.me{align-self:flex-end;background:linear-gradient(92deg,#0d9488,#0284c7);color:#fff}
 .msg.sys{align-self:center;background:transparent;color:var(--muted);font-size:.88rem;text-align:center}

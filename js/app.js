@@ -9,7 +9,7 @@ function toast(msg){ const t = $("toast"); if (!t) return; t.textContent = msg; 
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.add("hidden"), 3400); }
 const MODE = document.body.dataset.mode || "home";
 const BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
-const NS = "bhaibrother/v4";
+const NS = "bhaibrother/chat-v1";
 const JITSI_DOMAINS = ["jitsi.riot.im", "meet.opensuse.org", "jitsi.member.fsf.org", "meet.systemli.org"];
 
 const DEFAULT_INTERESTS = ["আড্ডা","ক্রিকেট","ফুটবল","সিনেমা","গান","বই","ভ্রমণ","রান্না","গেমিং","পড়াশোনা","চাকরি","প্রযুক্তি","কবিতা"];
@@ -109,6 +109,52 @@ $("chatForm")?.addEventListener("submit", e => {
   if (roomKey) publish(`${NS}/room/${roomKey}`, { type: "chat", from: myId, name: myName(), text });
 });
 
+function addImage(name, dataUrl, me){
+  const log = $("chatLog"); if (!log) return;
+  const el = document.createElement("div");
+  el.className = "msg" + (me ? " me" : "");
+  el.innerHTML = `<b>${esc(me ? "আপনি" : name)}</b><img src="${dataUrl}" alt="ছবি" style="max-width:100%;border-radius:14px;display:block;margin-top:.3rem;cursor:pointer">`;
+  el.querySelector("img").onclick = () => window.open(dataUrl, "_blank");
+  log.appendChild(el); log.scrollTop = log.scrollHeight;
+}
+let typingTimer = null;
+function showTyping(name){
+  const t = $("typingText"); if (!t) return;
+  t.textContent = name + " লিখছেন…";
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(() => t.textContent = "", 2500);
+}
+$("chatInput")?.addEventListener("input", () => {
+  if (roomKey) publish(`${NS}/room/${roomKey}`, { type: "typing", from: myId, name: myName() });
+});
+$("imgBtn")?.addEventListener("click", () => $("imgInput")?.click());
+$("imgInput")?.addEventListener("change", async e => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  if (!roomKey) { toast("আগে আড্ডায় ঢুকুন"); return; }
+  toast("ছবি পাঠানো হচ্ছে…");
+  const dataUrl = await compressImage(file);
+  if (!dataUrl) { toast("ছবিটা পড়া যায়নি"); return; }
+  addImage(myName(), dataUrl, true);
+  publish(`${NS}/room/${roomKey}`, { type: "image", from: myId, name: myName(), data: dataUrl });
+});
+function compressImage(file){
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 900;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(img.src);
+      resolve(canvas.toDataURL("image/jpeg", 0.72));
+    };
+    img.onerror = () => resolve(null);
+    img.src = URL.createObjectURL(file);
+  });
+}
 function publish(topic, obj){ try { mqttClient?.publish(topic, JSON.stringify(obj), { qos: 0 }); } catch {} }
 function connectMqtt(){
   return new Promise(resolve => {
@@ -154,6 +200,10 @@ function onRoom(msg){
     updateCount();
   } else if (msg.type === "chat") {
     addChat(msg.name || "অজানা", String(msg.text || "").slice(0, 500));
+  } else if (msg.type === "image") {
+    if (typeof msg.data === "string" && msg.data.startsWith("data:image/")) addImage(msg.name || "অজানা", msg.data, false);
+  } else if (msg.type === "typing") {
+    showTyping(msg.name);
   } else if (msg.type === "leave") {
     const m = roomMembers.get(msg.from);
     roomMembers.delete(msg.from);
@@ -169,64 +219,18 @@ function announcePresence(){
   updateCount();
 }
 
-function loadJitsiApi(domain){
-  return new Promise(resolve => {
-    if (window.JitsiMeetExternalAPI && window._jitsiDomain === domain) return resolve(true);
-    const sc = document.createElement("script");
-    sc.src = "https://" + domain + "/external_api.js";
-    sc.onload = () => { window._jitsiDomain = domain; resolve(!!window.JitsiMeetExternalAPI); };
-    sc.onerror = () => resolve(false);
-    document.head.appendChild(sc);
-  });
-}
-async function startJitsi(roomName, domainIdx = 0){
+function startJitsi(roomName){
+  // কল বাদ — শুধু চ্যাট। রুমে ঢুকলেই চ্যাট চালু।
   stopPreview();
-  const box = $("jitsiBox");
-  box.innerHTML = "";
   $("waitingBox")?.classList.add("hidden");
-  box.classList.remove("hidden");
-  const domain = JITSI_DOMAINS[domainIdx % JITSI_DOMAINS.length];
-  const ok = await loadJitsiApi(domain);
-  if (!ok) {
-    if (domainIdx < JITSI_DOMAINS.length - 1) return startJitsi(roomName, domainIdx + 1);
-    setStatus("কলের সার্ভারে সংযোগ হচ্ছে না — আবার চেষ্টা করুন।", "err"); return;
-  }
-  let joined = false;
-  jitsiApi = new JitsiMeetExternalAPI(domain, {
-    roomName, parentNode: box, width: "100%", height: "100%",
-    userInfo: { displayName: myName() },
-    configOverwrite: {
-      prejoinPageEnabled: false,
-      startWithVideoMuted: audioOnly,
-      startWithAudioMuted: false,
-      disableDeepLinking: true,
-      toolbarButtons: ["microphone", "camera", "chat", "raisehand", "tileview", "fullscreen", "hangup"],
-    },
-    interfaceConfigOverwrite: {
-      SHOW_JITSI_WATERMARK: false, SHOW_WATERMARK_FOR_GUESTS: false,
-      DEFAULT_BACKGROUND: "#081627", TOOLBAR_ALWAYS_VISIBLE: true,
-    },
-  });
-  jitsiApi.addEventListener("videoConferenceJoined", () => {
-    joined = true;
-    setStatus("সংযুক্ত আছেন — কথা বলুন 🎉", "ok");
-  });
-  jitsiApi.addEventListener("readyToClose", () => { if (joined) { leaveCall(); showScreen("preview"); } });
-  // ১৫ সেকেন্ডে কল না ঢুকলে পরের সার্ভার চেষ্টা করো
-  setTimeout(() => {
-    if (!joined && inCall && domainIdx < JITSI_DOMAINS.length - 1) {
-      try { jitsiApi?.dispose(); } catch {} jitsiApi = null;
-      setStatus("অন্য সার্ভারে সংযোগ হচ্ছে…");
-      startJitsi(roomName, domainIdx + 1);
-    }
-  }, 15000);
+  $("chatBox")?.classList.remove("hidden");
+  setStatus("সংযুক্ত আছেন — চ্যাট করুন 💬", "ok");
+  $("chatInput")?.focus();
 }
 function stopJitsi(){
-  try { jitsiApi?.dispose(); } catch {} jitsiApi = null;
-  if ($("jitsiBox")) { $("jitsiBox").innerHTML = ""; $("jitsiBox").classList.add("hidden"); }
+  $("chatBox")?.classList.add("hidden");
   $("waitingBox")?.classList.remove("hidden");
 }
-
 function startSearching(){
   searching = true; partnerId = null; waitSince = Date.now(); candidates.clear();
   setStatus("সঙ্গী খোঁজা হচ্ছে…");
