@@ -10,7 +10,7 @@ function toast(msg){ const t = $("toast"); if (!t) return; t.textContent = msg; 
 const MODE = document.body.dataset.mode || "home";
 const BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
 const NS = "bhaibrother/v4";
-const JITSI_DOMAIN = "meet.ffmuc.net";
+const JITSI_DOMAINS = ["jitsi.riot.im", "meet.opensuse.org", "jitsi.member.fsf.org", "meet.systemli.org"];
 
 const DEFAULT_INTERESTS = ["আড্ডা","ক্রিকেট","ফুটবল","সিনেমা","গান","বই","ভ্রমণ","রান্না","গেমিং","পড়াশোনা","চাকরি","প্রযুক্তি","কবিতা"];
 let interests = new Set(JSON.parse(localStorage.getItem("adda-interests") || "[]"));
@@ -169,13 +169,30 @@ function announcePresence(){
   updateCount();
 }
 
-function startJitsi(roomName){
+function loadJitsiApi(domain){
+  return new Promise(resolve => {
+    if (window.JitsiMeetExternalAPI && window._jitsiDomain === domain) return resolve(true);
+    const sc = document.createElement("script");
+    sc.src = "https://" + domain + "/external_api.js";
+    sc.onload = () => { window._jitsiDomain = domain; resolve(!!window.JitsiMeetExternalAPI); };
+    sc.onerror = () => resolve(false);
+    document.head.appendChild(sc);
+  });
+}
+async function startJitsi(roomName, domainIdx = 0){
   stopPreview();
   const box = $("jitsiBox");
   box.innerHTML = "";
   $("waitingBox")?.classList.add("hidden");
   box.classList.remove("hidden");
-  jitsiApi = new JitsiMeetExternalAPI(JITSI_DOMAIN, {
+  const domain = JITSI_DOMAINS[domainIdx % JITSI_DOMAINS.length];
+  const ok = await loadJitsiApi(domain);
+  if (!ok) {
+    if (domainIdx < JITSI_DOMAINS.length - 1) return startJitsi(roomName, domainIdx + 1);
+    setStatus("কলের সার্ভারে সংযোগ হচ্ছে না — আবার চেষ্টা করুন।", "err"); return;
+  }
+  let joined = false;
+  jitsiApi = new JitsiMeetExternalAPI(domain, {
     roomName, parentNode: box, width: "100%", height: "100%",
     userInfo: { displayName: myName() },
     configOverwrite: {
@@ -190,8 +207,19 @@ function startJitsi(roomName){
       DEFAULT_BACKGROUND: "#081627", TOOLBAR_ALWAYS_VISIBLE: true,
     },
   });
-  jitsiApi.addEventListener("videoConferenceJoined", () => setStatus("সংযুক্ত আছেন — কথা বলুন 🎉", "ok"));
-  jitsiApi.addEventListener("readyToClose", () => { leaveCall(); showScreen("preview"); });
+  jitsiApi.addEventListener("videoConferenceJoined", () => {
+    joined = true;
+    setStatus("সংযুক্ত আছেন — কথা বলুন 🎉", "ok");
+  });
+  jitsiApi.addEventListener("readyToClose", () => { if (joined) { leaveCall(); showScreen("preview"); } });
+  // ১৫ সেকেন্ডে কল না ঢুকলে পরের সার্ভার চেষ্টা করো
+  setTimeout(() => {
+    if (!joined && inCall && domainIdx < JITSI_DOMAINS.length - 1) {
+      try { jitsiApi?.dispose(); } catch {} jitsiApi = null;
+      setStatus("অন্য সার্ভারে সংযোগ হচ্ছে…");
+      startJitsi(roomName, domainIdx + 1);
+    }
+  }, 15000);
 }
 function stopJitsi(){
   try { jitsiApi?.dispose(); } catch {} jitsiApi = null;
